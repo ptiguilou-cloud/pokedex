@@ -4,32 +4,20 @@ Jeu de cartes façon Triple Triad dans l'univers des Nutons : 499 Nutons, Lampes
 
 ## Mettre le jeu sur GitHub Pages
 
-1. Copie le dossier `estaminet-des-nutons/` tel quel à la racine du dépôt de ton pokédex (à côté du dossier de Fosse 99).
+1. Copie le dossier `estaminet-des-nutons/` tel quel à la racine du dépôt de ton pokédex (à côté du dossier de Fosse 99). Le dossier `music/` doit rester à côté de `index.html`.
 2. Fais le commit et le push.
 3. Le jeu est jouable à l'adresse : `https://<ton-pseudo>.github.io/<ton-depot>/estaminet-des-nutons/`
 
-Rien à installer, rien à compiler : ce sont des fichiers statiques.
-
-## Contenu
-
-- `index.html` : le jeu
-- `data.json` : les 499 Nutons (stats, domaines, cris, saisons)
-- `gen1.webp` … `gen5.webp`, `festifs.webp` : les dessins, découpés depuis les planches
-- `music/` : les musiques (2 versions par ambiance) et les jingles
-
 ## Tester en local
 
-Le jeu charge `data.json` : il ne marche pas en ouvrant `index.html` par double-clic.
-Lance un petit serveur dans le dossier :
+Le jeu charge `data.json` : il ne marche pas en ouvrant `index.html` par double-clic. Lance `python -m http.server 8000` dans le dossier puis ouvre `http://localhost:8000`.
 
-```
-python -m http.server 8000
-```
+## Son
 
-puis ouvre `http://localhost:8000`.
+- La musique démarre au premier clic, ou avec le bouton **Musique** en haut (les navigateurs bloquent le son automatique).
+- Volume musique et effets dans **Options**.
+- Si un fichier manque, le jeu affiche « Musique introuvable » avec le chemin cherché.
 
 ## Bon à savoir
 
-- La sauvegarde est enregistrée dans le navigateur de chaque joueur (localStorage). Elle ne passe pas d'un appareil à l'autre.
-- La musique démarre au premier clic (les navigateurs bloquent le son automatique). Volume musique et effets dans **Options**.
-- **Options** permet aussi de réinitialiser la progression.
+La sauvegarde est enregistrée dans le navigateur de chaque joueur. **Options** permet de réinitialiser la progression.

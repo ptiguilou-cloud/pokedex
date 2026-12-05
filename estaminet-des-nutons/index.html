@@ -44,7 +44,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-off
 </style>
 <header class="top">
 <h1>L'Estaminet des Nutons</h1>
-<button class="snd" id="opt">Options</button><button class="snd" id="snd" aria-pressed="true">Cris : oui</button>
+<button class="snd" id="opt">Options</button><button class="snd" id="musb">Musique : non</button><button class="snd" id="snd" aria-pressed="true">Cris : oui</button>
 <div class="lvl" id="lvl">Niv. 1</div><div class="coins" id="coins">… liards</div>
 <nav class="nav" id="nav">
 <button data-t="jouer">Jouer</button><button data-t="chapitres">Chapitres</button><button data-t="lampes">Lampes</button><button data-t="dex">Nutonédex</button><button data-t="deck">Mon deck</button>
@@ -371,23 +371,28 @@ let AC=null,muted=false;
 // ====== Musique ======
 const AU={m:.5,s:.8};try{Object.assign(AU,JSON.parse(localStorage.getItem('nutons-audio')||'{}'))}catch(e){}
 const saveAU=()=>{try{localStorage.setItem('nutons-audio',JSON.stringify(AU))}catch(e){}};
-const MA=[new Audio(),new Audio()],JA=new Audio();[...MA,JA].forEach(a=>{a.preload='auto';a.crossOrigin='anonymous'});
+const MA=[new Audio(),new Audio()],JA=new Audio();let audioErr=false;[...MA,JA].forEach(a=>{a.preload='auto';a.addEventListener('error',()=>{if(!a.src||audioErr)return;audioErr=true;toast(`<b>Musique introuvable</b> : ${esc(decodeURI(a.src))}. Vérifie que le dossier music/ est bien à côté de index.html.`)})});
+let FB=false;
 let MG=null,MGa=[],JG=null,mCur=0,mCat=null,mIdx=1,mOn=false,duck=1;
-function audioInit(){if(MG)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=AU.m;MG.connect(AC.destination);
+function audioInit(){if(MG)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=AU.m;MG.connect(AC.destination);
  MA.forEach(a=>{const src=AC.createMediaElementSource(a),g=AC.createGain();g.gain.value=0;src.connect(g);g.connect(MG);MGa.push(g)});
- const js=AC.createMediaElementSource(JA);JG=AC.createGain();JG.gain.value=AU.s;js.connect(JG);JG.connect(AC.destination)}catch(e){MG=null}}
+ const js=AC.createMediaElementSource(JA);JG=AC.createGain();JG.gain.value=AU.s;js.connect(JG);JG.connect(AC.destination)}catch(e){MG=null;FB=true}}
 function musicCat(){if(M&&!M.done){if(M.mode==='chapter'&&M.ch===13&&M.duel===2)return 'roi';if(M.mode==='chapter'&&M.duel===2)return 'boss';if(M.mode==='braderie')return 'braderie';return 'duel'}
  if(M&&M.done)return mCat;return cur==='chapitres'?'chapitre':cur==='braderie'?'braderie':'estaminet'}
-function playTrack(cat,i){if(!MG)return;const to=1-mCur,a=MA[to],t=AC.currentTime;a.src=`music/${cat}${i}.mp3`;a._x=false;a.currentTime=0;a.play().catch(()=>{});
+function fbFade(a,from,to,ms,end){const st=performance.now();const f=()=>{const k=Math.min(1,(performance.now()-st)/ms);try{a.volume=Math.max(0,Math.min(1,from+(to-from)*k))}catch(e){}if(k<1)requestAnimationFrame(f);else if(end)end()};f()}
+function playTrack(cat,i){const to=1-mCur,a=MA[to];a.src=`music/${cat}${i}.mp3`;a._x=false;a.currentTime=0;const pr=a.play();if(pr)pr.catch(e=>{if(e&&e.name==='NotAllowedError')mOn=false});
+ if(!MG){const old=MA[mCur];a.volume=0;fbFade(a,0,AU.m*duck,1500);fbFade(old,old.volume||0,0,1500,()=>old.pause());mCur=to;mIdx=i;return}
+ const t=AC.currentTime;
  MGa[mCur].gain.setTargetAtTime(0,t,.7);MGa[to].gain.cancelScheduledValues(t);MGa[to].gain.setValueAtTime(0,t);MGa[to].gain.setTargetAtTime(1,t+.05,.7);
  const old=MA[mCur];setTimeout(()=>{if(old!==MA[mCur])old.pause()},4500);mCur=to;mIdx=i}
-function updateMusic(){if(!mOn||!MG)return;if(AC.state==='suspended')AC.resume();const c=musicCat();if(c&&c!==mCat){mCat=c;playTrack(c,1+Math.floor(Math.random()*2))}}
+function updateMusic(){if(!mOn)return;if(MG&&AC.state==='suspended')AC.resume();const c=musicCat();if(c&&c!==mCat){mCat=c;playTrack(c,1+Math.floor(Math.random()*2))}}
 MA.forEach(a=>a.addEventListener('timeupdate',()=>{if(a===MA[mCur]&&a.duration&&!a._x&&a.duration-a.currentTime<3){a._x=true;playTrack(mCat,mIdx%2+1)}}));
-function setVol(){if(MG)MG.gain.setTargetAtTime(AU.m*duck,AC.currentTime,.15);if(JG)JG.gain.value=AU.s}
-function jingle(name){if(!mOn||!MG||AU.s<=0)return;JA.src=`music/${name}${1+Math.floor(Math.random()*2)}.mp3`;JA.currentTime=0;duck=.25;setVol();JA.play().catch(()=>{});
+function setVol(){if(MG)MG.gain.setTargetAtTime(AU.m*duck,AC.currentTime,.15);else MA[mCur].volume=Math.min(1,AU.m*duck);if(JG)JG.gain.value=AU.s;else JA.volume=Math.min(1,AU.s)}
+function updMusBtn(){const b=$('#musb');if(b)b.textContent='Musique : '+(AU.m>0&&mOn?'oui':'non')}
+function jingle(name){if(!mOn||AU.s<=0)return;JA.src=`music/${name}${1+Math.floor(Math.random()*2)}.mp3`;JA.currentTime=0;duck=.25;setVol();JA.play().catch(()=>{});
  JA.onended=()=>{duck=1;setVol()}}
-function audioStart(){if(mOn)return;audioInit();if(!MG)return;mOn=true;if(AC.state==='suspended')AC.resume();updateMusic()}
-document.addEventListener('pointerdown',audioStart,{once:false,capture:true});document.addEventListener('keydown',audioStart,true);
+function audioStart(){if(mOn)return;audioInit();mOn=true;if(MG&&AC.state==='suspended')AC.resume();mCat=null;updateMusic();setVol();setTimeout(updMusBtn,0)}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#musb'))return;audioStart()},true);document.addEventListener('keydown',audioStart,true);
 function cry(n){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const [f,forme,dur,gl,vib,notes,bruit]=C[n].c;
  const ty=['sine','square','sawtooth','triangle'].includes(forme)?forme:'sine';const t0=AC.currentTime+.02,seg=dur/Math.max(1,notes);
  for(let k=0;k<notes;k++){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createOscillator(),lg=AC.createGain();o.type=ty;const s=t0+k*seg,fr=f*(k%2?1.12:1);
@@ -925,7 +930,8 @@ function options(step){if(M&&!M.done)return;const st=S?`${species().size} Nutons
  </div>`)}
 function resetAll(){S=fresh();S.deck=bestDeck();dailyCheck();fillShadow();save();$('#modal').hidden=true;selSlot=null;show('jouer');toast('<b>Nouvelle partie !</b> Bienvenue à l\'estaminet.')}
 $('#opt').addEventListener('click',()=>options(0));
-$('#modal').addEventListener('input',e=>{if(e.target.id==='volm'){AU.m=e.target.value/100;$('#volmv').textContent=e.target.value+' %';setVol();saveAU()}if(e.target.id==='vols'){AU.s=e.target.value/100;$('#volsv').textContent=e.target.value+' %';setVol();saveAU()}});
+$('#musb').addEventListener('click',()=>{if(!mOn){audioStart();if(AU.m<=0){AU.m=.5;setVol()}}else if(AU.m>0){AU._m=AU.m;AU.m=0;setVol()}else{AU.m=AU._m||.5;setVol()}saveAU();updMusBtn()});
+$('#modal').addEventListener('input',e=>{if(e.target.id==='volm'){AU.m=e.target.value/100;$('#volmv').textContent=e.target.value+' %';setVol();saveAU();updMusBtn()}if(e.target.id==='vols'){AU.s=e.target.value/100;$('#volsv').textContent=e.target.value+' %';setVol();saveAU()}});
 // ====== Vues ======
 let cur='jouer',dexGen=1,dexR=-1,dexOwn=0,deckGen=0,deckR=-1,deckD=-1,deckSort='force',selSlot=null;
 function updTop(){if(!S)return;$('#coins').textContent=S.coins.toLocaleString('fr-FR')+' liards';$('#lvl').textContent='Niv. '+S.lvl}
