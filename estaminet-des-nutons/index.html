@@ -325,6 +325,14 @@ summary{font-weight:900;cursor:pointer}
 .danger{background:#c23b3222;border:1px solid #c23b3288;border-radius:12px;padding:12px 14px}
 
 .rng{width:100%;max-width:420px;accent-color:var(--gold);height:32px}
+
+.drop{display:flex;gap:14px;align-items:center;text-align:left;background:#f2c23018;border:1px solid #f2c23066;border-radius:12px;padding:10px 12px;margin:10px auto;max-width:520px}
+
+.card .sbdg{position:absolute;left:4cqw;top:43cqw;background:#ff9ccf;color:#3a1020;font:900 8cqw Nunito;border-radius:2cqw;padding:0 2.5cqw;z-index:2}
+
+.popb{position:absolute;transform:translate(-50%,-50%);font:clamp(15px,2.2vw,22px)/1.2 'Lilita One',Impact,sans-serif;padding:3px 12px;border-radius:10px;background:#2f9e55;color:#fff;text-shadow:0 2px 0 #0006;box-shadow:0 4px 0 #0005;pointer-events:none;z-index:6;white-space:nowrap;animation:popb 1.6s ease forwards}
+.popb.dn{background:#c23b32}
+@keyframes popb{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-85%) scale(1)}100%{opacity:0;transform:translate(-50%,-130%)}}
 </style>
 <script>
 {
@@ -481,10 +489,13 @@ function bestDeck(){const B=budget();const it=owned().filter((k,i,a)=>a.findInde
  for(const k of items){const c=cost(k),p=power(k);for(let n=4;n>=0;n--)for(let b=B-c;b>=0;b--){const cur=dp[n][b];if(!cur)continue;const nx=dp[n+1][b+c];if(!nx||nx.p<cur.p+p)dp[n+1][b+c]={p:cur.p+p,l:cur.l.concat(k)}}}
  let best=null;for(let b=0;b<=B;b++){const x=dp[5][b];if(x&&(!best||x.p>best.p))best=x}
  return best?best.l:owned().sort((a,b)=>cost(a)-cost(b)).slice(0,5)}
-function fitBudget(deck,cap,R=Math.random){let g=0;
- while(deckCost(deck)>cap&&g++<50){let i=0;deck.forEach((k,j)=>{if(cost(k)>cost(deck[i]))i=j});const k=deck[i];
-  if(vr(k)){deck[i]=String(num(k));continue}const r=C[num(k)].r-1;if(r<0)break;
-  const cand=ALL.filter(c=>c.r===r&&gen(c.n)<5&&!deck.some(x=>num(x)===c.n));deck[i]=String(pickR(R,cand).n)}
+function fitBudget(deck,cap,R=Math.random,ss){const isS=k=>ss&&(C[num(k)].so===ss||(vr(k)==='f'&&C[num(k)].fs===ss));let g=0;
+ while(deckCost(deck)>cap&&g++<60){let i=-1;deck.forEach((k,j)=>{if(!isS(k)&&cost(k)>1&&(i<0||cost(k)>cost(deck[i])))i=j});
+  if(i<0){deck.forEach((k,j)=>{if(cost(k)>1&&(i<0||cost(k)>cost(deck[i])))i=j});if(i<0)break;
+   const k=deck[i],pool=chCards(ss).filter(c=>c.r<4).map(c=>String(c.n)).concat(chFest(ss).map(c=>c.n+'f')).filter(x=>cost(x)<cost(k)&&!deck.some(y=>num(y)===num(x)));
+   if(pool.length){deck[i]=pickR(R,pool);continue}}
+  const k=deck[i];if(vr(k)&&!isS(k)){deck[i]=String(num(k));continue}const r=C[num(k)].r-1;if(r<0)break;
+  const so=C[num(k)].so;let cand=so?ALL.filter(c=>c.r===r&&c.so===so&&!deck.some(x=>num(x)===c.n)):[];if(!cand.length)cand=ALL.filter(c=>c.r===r&&gen(c.n)<5&&!deck.some(x=>num(x)===c.n));deck[i]=String(pickR(R,cand).n)}
  return deck}
 function add(k){const isNew=!species().has(num(k));S.coll[k]=(S.coll[k]||0)+1;if(isNew)evt('new');return isNew}
 function removeOne(k){if(!S.coll[k])return;S.coll[k]--;if(S.coll[k]<=0){delete S.coll[k];S.deck=S.deck.filter(x=>x!==k)}}
@@ -662,10 +673,18 @@ function renderMatch(){
  $('#mScore').innerHTML=`<span class="p">${score('p')}</span> – <span class="o">${score('o')}</span>`;
  $('#mLog').innerHTML=M.log.length?`<h3>Journal des coups</h3>${M.log.map((e,j)=>`<div class="le ${e.w} ${j===0?'new':''}"><b>${esc(e.t)}</b>${e.l.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`).join('')}`:'<h3>Journal des coups</h3><p class="mut" style="margin:0">Chaque coup sera expliqué ici.</p>';
  $('#mTurn').textContent=M.busy&&M.turn==='o'?'Il réfléchit…':M.turn==='p'&&!M.busy?(M.sel===null?'À toi : choisis une carte':'Pose-la sur une case libre'):''}
+function popAt(i,txt,up,delay){setTimeout(()=>{const cell=document.querySelector(`#board [data-c="${i}"]`);const ar=document.querySelector('#match .arena');if(!cell||!ar)return;
+ const a=ar.getBoundingClientRect(),c=cell.getBoundingClientRect();const d=document.createElement('div');d.className='popb'+(up?'':' dn');d.textContent=txt;
+ d.style.left=(c.left-a.left+c.width/2)+'px';d.style.top=(c.top-a.top+c.height*.42)+'px';ar.appendChild(d);setTimeout(()=>d.remove(),1700)},delay)}
+function bonusPops(i,k,prev){let t=0;const asc=M.rules.includes('asc'),des=M.rules.includes('desc');
+ const e=modOf(i,k,M.ce);if(e)popAt(i,`${e>0?'+1':'−1'} case ${DOM[M.ce[i]].nm}`,e>0,t),t+=180;
+ if(asc||des){const lab=asc?'Ascension':'Descension';
+  const a0=ascMod(M.B,i);if(a0)popAt(i,`${a0>0?'+':'−'}${Math.abs(a0)} ${lab}`,a0>0,t),t+=180;
+  M.B.forEach((x,j)=>{if(!x||j===i||prev[j]==null)return;const dlt=ascMod(M.B,j)-prev[j];if(dlt){popAt(j,`${dlt>0?'+':'−'}${Math.abs(dlt)} ${lab}`,dlt>0,t);t+=180}})}}
 function banner(t){const b=$('#banner');b.textContent=t;b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
 async function doMove(i,h,who){
  M.busy=true;const hand=who==='p'?M.hp:M.ho;const k=hand.splice(h,1)[0];M.sel=null;
- const r=play(M.B,i,k,who,M.rules,M.ce,true);M.log.unshift({w:who,t:`${who==='p'?'Tu poses':M.o.n+' pose'} ${nmK(k)} ${CELLN[i]}.`,l:r.why.length?r.why:['Aucune capture.']});M.B=r.B;M.fl=r.flips;renderMatch();M.fl=[];cry(num(k));
+ const prevA=M.B.map((x,j)=>x?ascMod(M.B,j):null);const r=play(M.B,i,k,who,M.rules,M.ce,true);M.log.unshift({w:who,t:`${who==='p'?'Tu poses':M.o.n+' pose'} ${nmK(k)} ${CELLN[i]}.`,l:r.why.length?r.why:['Aucune capture.']});M.B=r.B;M.fl=r.flips;renderMatch();M.fl=[];cry(num(k));bonusPops(i,k,prevA);
  if(who==='p'&&r.flips.length)M.lastLost=r.flips[r.flips.length-1];
  if(who==='p'){const sp=r.ev.filter(e=>e==='Identique !'||e==='Plus !').length;if(sp)evt('same',sp);if(r.ev.includes('Combo !'))evt('combo')}
  if(r.flips.length&&Math.random()<.75)say(pick(who==='o'?M.o.take:M.o.lose));
@@ -699,7 +718,7 @@ function endMatch(forfeit){
  if(M.mode==='chapter'){const n=M.ch,i=M.duel;const first=(S.chap.p[n]||0)===i;
   if(res==='win'){const g=first?40+10*n:12+3*n;S.coins+=g;let done='';
    if(first){S.chap.p[n]=i+1;if(i===2){AFTER=n;}}
-   body+=` <b>+${g} liards</b>${first?'':' (duel rejoué)'}.</p>${lv}`;offer(body,M.od,1);save();return}
+   body+=` <b>+${g} liards</b>${first?'':' (duel rejoué)'}.</p>${done}${lv}`;offer(body,M.od,1);save();return}
   const g=res==='draw'?10:4;S.coins+=g;body+=` <b>+${g} liards</b>.</p>${lv}<div class="acts"><button class="btn" data-x="close">Retour</button><button class="btn alt" data-x="again">Revanche</button></div>`}
  else if(M.mode==='shadow'){const i=M.idx;S.shadow.splice(i,1);fillShadow();
   if(res==='win'){const g=Math.round(op.gain*op.mult);S.coins+=g;S.shw++;evt('shadow');body+=` <b>+${g} liards</b>.</p>${lv}`;offer(body,M.od,op.stake?2:1);save();return}
@@ -713,8 +732,9 @@ function endMatch(forfeit){
   body+=`<div class="acts"><button class="btn" data-x="close">Retour</button>${!(S.dd.won&&S.dd.date===TODAY())?'<button class="btn alt" data-x="daily">Réessayer</button>':''}</div>`}
  save();modal(body)}
 function offer(body,keys,n){M.offer=keys.slice();M.picks=n;M.body=body;renderOffer()}
+const isSeason=k=>{if(!M||M.mode!=='chapter')return false;const s=CH[M.ch].s,c=C[num(k)];return c.so===s||(vr(k)==='f'&&c.fs===s)};
 const takeable=k=>C[num(k)].r<4||(M&&M.o.aff==='maudit'&&vr(k)==='o');
-function renderOffer(){const sp=species();const blocked=M.offer.filter(k=>!takeable(k)).length;modal(`${M.body}<p class="mut">${M.picks>1?`Choisis ${M.picks} cartes de son deck à garder :`:'Choisis une carte de son deck à garder :'}${blocked?' Les Légendes ne se gagnent pas en duel, sauf celle d\'un dresseur Maudit.':''}</p><div class="reveal">${M.offer.map(x=>takeable(x)?cardHTML(x,{attr:`data-take="${x}" tabindex="0" role="button"`,extra:sp.has(num(x))?'':'<span class="bdg">Nouveau</span>'}):`<div style="opacity:.4;filter:grayscale(.7)">${cardHTML(x,{extra:'<span class="bdg" style="background:#3d3948;color:#fff">Non échangeable</span>'})}</div>`).join('')}</div>${M.offer.some(takeable)?'':'<div class="acts"><button class="btn" data-x="close">Continuer</button></div>'}`)}
+function renderOffer(){const sp=species();const blocked=M.offer.filter(k=>!takeable(k)).length;modal(`${M.body}<p class="mut">${M.picks>1?`Choisis ${M.picks} cartes de son deck à garder :`:'Choisis une carte de son deck à garder :'}${blocked?' Les Légendes ne se gagnent pas en duel, sauf celle d\'un dresseur Maudit.':''}</p><div class="reveal">${M.offer.map(x=>takeable(x)?cardHTML(x,{attr:`data-take="${x}" tabindex="0" role="button"`,extra:(isSeason(x)?'<span class="sbdg">Saison</span>':'')+(sp.has(num(x))&&(vr(x)!=='f'||S.coll[x])?'':'<span class="bdg">Nouveau</span>')}):`<div style="opacity:.4;filter:grayscale(.7)">${cardHTML(x,{extra:'<span class="bdg" style="background:#3d3948;color:#fff">Non échangeable</span>'})}</div>`).join('')}</div>${M.offer.some(takeable)?'':'<div class="acts"><button class="btn" data-x="close">Continuer</button></div>'}`)}
 
 // ====== Infobulles ======
 const tipEl=document.createElement('div');tipEl.id='tip';tipEl.hidden=true;document.body.appendChild(tipEl);let tipT=null,tipFor=null;
@@ -869,14 +889,17 @@ const chCards=s=>ALL.filter(c=>c.so===s);
 const chFest=s=>ALL.filter(c=>c.fs===s);
 const chLegend=s=>ALL.find(c=>c.so===s&&c.r===4);
 const curSeason=()=>M&&M.ch?CH[M.ch].s:0;
+function seasonDrop(n){const s=CH[n].s;const pool=chCards(s).filter(c=>c.r<4).map(c=>String(c.n)).concat(chFest(s).map(c=>c.n+'f'));if(!pool.length)return null;
+ const sp=species();const miss=pool.filter(k=>vr(k)==='f'?!S.coll[k]:!sp.has(num(k)));const src=miss.length&&Math.random()<.85?miss:pool;
+ const w=src.map(k=>[10,6,3,1.2,0][C[num(k)].r]);return src[rollR(Math.random,w)]}
 function chReward(n){const s=CH[n].s;const lg=chLegend(s);if(lg)return String(lg.n);const f=chFest(s).filter(c=>!c.en);const c=f[hashS('rw'+n)%f.length];return c.n+'f'}
 function seasonMix(R,deck,s,count){const pool=chCards(s).filter(c=>c.r<4).map(c=>String(c.n)).concat(chFest(s).map(c=>c.n+'f'));
  for(let i=0;i<count&&pool.length;i++){let k,g=0;do{k=pickR(R,pool)}while(deck.some(x=>num(x)===num(k))&&g++<20);if(!deck.some(x=>num(x)===num(k)))deck[i]=k}return deck}
 function chOpp(n,i){const ch=CH[n],sp=ch.d[i],R=mul(hashS('ch'+n+'-'+i));let o;
- if(sp.m!=null){o={...OPP[sp.m]};o.ai=sp.m===0?0:n<=2?1:2;o.pool=CHP[Math.min(NCH,n+1)];o.gens=[1,2,3,4,5];if(sp.m!==0&&!o.rules.some(r=>r==='elem'||r==='asc'||r==='desc'))o.rules=[...o.rules,'elem'];o.deck=seasonMix(R,oppDeck(o),ch.s,sp.m===0?0:1)}
- else if(sp.b){const b=BOSS[sp.b];const sig=chCards(ch.s).filter(c=>c.r<4).sort((a,c)=>c.r-a.r||sum(c.v)-sum(a.v))[0];o={...b,gens:[1,2,3,4,5],pool:CHP[Math.min(NCH,n+1)],sig:sig?String(sig.n):undefined};o.deck=seasonMix(R,oppDeck(o),ch.s,1)}
- else{o=genTrainer(R,Math.min(5,1+Math.floor((n-1)/2.6)),{nostake:true,job:sp.j,aff:sp.a});o.deck=seasonMix(R,o.deck,ch.s,2);if(i===1&&!o.rules.some(r=>r==='elem'||r==='asc'||r==='desc'))o.rules=[...o.rules,'elem']}
- fitBudget(o.deck,(n>=13?21:7+n)+(i===2?2:1),R);o.cellDom=ch.dom;o.kind='chapter';return o}
+ if(sp.m!=null){o={...OPP[sp.m]};o.ai=sp.m===0?0:n<=2?1:2;o.pool=CHP[Math.min(NCH,n+1)];o.gens=[1,2,3,4,5];if(sp.m!==0&&!o.rules.some(r=>r==='elem'||r==='asc'||r==='desc'))o.rules=[...o.rules,'elem'];o.deck=seasonMix(Math.random,oppDeck(o),ch.s,sp.m===0?1:2)}
+ else if(sp.b){const b=BOSS[sp.b];const sig=chCards(ch.s).filter(c=>c.r<4).sort((a,c)=>c.r-a.r||sum(c.v)-sum(a.v))[0];o={...b,gens:[1,2,3,4,5],pool:CHP[Math.min(NCH,n+1)],sig:sig?String(sig.n):undefined};o.deck=seasonMix(Math.random,oppDeck(o),ch.s,2)}
+ else{o=genTrainer(R,Math.min(5,1+Math.floor((n-1)/2.6)),{nostake:true,job:sp.j,aff:sp.a});o.deck=seasonMix(Math.random,o.deck,ch.s,3);if(i===1&&!o.rules.some(r=>r==='elem'||r==='asc'||r==='desc'))o.rules=[...o.rules,'elem']}
+ fitBudget(o.deck,(n>=13?21:7+n)+(i===2?2:1),R,ch.s);o.cellDom=ch.dom;o.kind='chapter';return o}
 const sum=a=>a.reduce((x,y)=>x+y,0);
 function playChapter(n,i){const o=chOpp(n,i);startMatch(o,{mode:'chapter',ch:n,duel:i,deck:S.deck})}
 
@@ -991,7 +1014,7 @@ chapitres:()=>{let h=`<h2 style="font-size:clamp(30px,4vw,42px)">Les chapitres</
   if(u){h+=`<div class="chd">${ch.d.map((d,i)=>{const o=chOpp(n,i);const can=i<=p&&canPlay();return `<div class="cho ${i<p?'won':''}"><div class="pt2">${o.art}</div><div><b>${esc(o.n)}</b><div style="margin-top:2px">${ruleChips(o.rules)}${affChip(o)}</div></div><button class="btn ${i<p?'alt':''}" data-chp="${n}-${i}" ${can?'':'disabled'}>${i<p?'Rejouer':i===p?'Défier':'À suivre'}</button></div>`}).join('')}</div>
    <p class="mut" style="margin:10px 0 6px">${nc.length?`${nc.length} Nuton${nc.length>1?'s':''} de la gen 5`:'Pas de nouveaux Nutons'}${nf.length?` · ${nf.length} Nutons festifs`:''} · ${nc.filter(c=>sp.has(c.n)).length+nf.filter(c=>S.coll[c.n+'f']).length}/${nc.length+nf.length} attrapés</p>
    <div class="chcards">${nc.map(c=>sp.has(c.n)?cardHTML(String(c.n),{attr:`data-fiche="${c.n}" tabindex="0" role="button"`}):cardHTML(String(c.n),{hid:1})).join('')}${nf.map(c=>S.coll[c.n+'f']?cardHTML(c.n+'f',{attr:`data-fiche="${c.n}f" tabindex="0" role="button"`}):cardHTML(String(c.n),{hid:1,extra:'<span class="vt" style="--vc:#ff9ccf">Festif</span>'})).join('')}</div>
-   <p style="margin:10px 0 0;font-weight:900">Récompense du chapitre : ${done?esc(C[num(rk)].nm)+(vr(rk)?' festif':''):C[num(rk)].r===4?'une Légende mystère':'un Nuton festif mystère'} + la Lampe du chapitre</p>`}
+   <p style="margin:10px 0 0;font-weight:900">Ses dresseurs jouent des Nutons de la saison, différents à chaque duel : bats-les et vole-leur en fin de partie. Récompense du chapitre : ${done?esc(C[num(rk)].nm)+(vr(rk)?' festif':''):C[num(rk)].r===4?'une Légende mystère':'un Nuton festif mystère'} + la Lampe du chapitre</p>`}
   else h+=`<p class="mut" style="margin:0">Termine le chapitre précédent pour l'ouvrir · ${nc.length} Nuton${nc.length>1?'s':''}, ${nf.length} festifs${chLegend(ch.s)?' et une Légende':''} à découvrir.</p>`;
   h+=`</div></section>`}
  return h},
