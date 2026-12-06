@@ -363,7 +363,7 @@ function cardHTML(k,o={}){
  const sty=`--rc:${col};--dc:${dc};--hr:${120+(n*47)%120}deg`;
  if(o.hid)return `<div class="${cls}" style="${sty}" ${o.attr||''}><div class="spr" style="${sprite(n)}"></div><span class="no">n°${String(n).padStart(3,'0')}</span><div class="st">${'★'.repeat(c.r+1)}</div><div class="nm">???</div>${o.extra||''}</div>`;
  const v=vals(k),base=c.v;
- const f=(i)=>{const y=v[i]+m;const cl=y>base[i]?'up':y<base[i]?'dn':'';return `<b class="${cl}" style="grid-area:${['1/2','2/3','3/2','2/1'][i]}">${y>=10?'A':Math.max(1,y)}</b>`};
+ const f=(i)=>{const y=v[i]+(o.mods?o.mods[i]:m);const cl=y>base[i]?'up':y<base[i]?'dn':'';return `<b class="${cl}" style="grid-area:${['1/2','2/3','3/2','2/1'][i]}">${y>=10?'A':Math.max(1,y)}</b>`};
  return `<div class="${cls}" style="${sty}" ${o.attr||''}><div class="spr" style="${sprite(k)}"></div><div class="nums">${f(0)}${f(1)}${f(2)}${f(3)}</div><div class="dots">${c.t.map(i=>`<i style="background:${DOM[i].col}" title="${DOM[i].nm}"></i>`).join('')}</div><span class="no">n°${String(n).padStart(3,'0')}</span>${t?`<span class="vt" style="--vc:${VAR[t].c}">${VAR[t].n} +★</span>`:''}<div class="st">${'★'.repeat(c.r+1)}</div><div class="nm">${esc(c.nm)}</div>${o.extra||''}</div>`}
 
 // ====== Cris ======
@@ -658,7 +658,7 @@ function renderMatch(){
  $('#oh').innerHTML=M.ho.map(k=>M.aff==='tricheur'?'<div class="card cb" style="--rc:#6a3f8a" data-tip="Tricheur : sa main est cachée."><span>?</span></div>':cardHTML(k,{own:'o',attr:(M.rules.includes('asc')||M.rules.includes('desc'))?`data-tip="${esc(domTip(k))}"`:''})).join('');
  $('#ph').innerHTML=M.hp.map((k,i)=>cardHTML(k,{own:'p',cls:M.sel===i?'sel':'',attr:`data-h="${i}"${(M.rules.includes('asc')||M.rules.includes('desc'))?` data-tip="${esc(domTip(k))}"`:''} tabindex="0" role="button" aria-label="${esc(C[num(k)].nm)}"`})).join('');
  const can=M.turn==='p'&&!M.busy&&M.sel!==null;
- $('#board').innerHTML=M.B.map((x,i)=>i===M.blk?'<div class="cell blk" data-tip="Case enfumée par le Pétomane : personne ne peut y jouer."></div>':`<div class="cell ${!x&&can?'can':''}" data-c="${i}"${M.ce[i]!=null?` data-tip="${esc(cellTip(i,x))}"`:''}>${M.ce[i]!=null&&!x?`<span class="ce"><i style="background:${DOM[M.ce[i]].col}"></i>${DOM[M.ce[i]].nm}</span>`:''}${x?cardHTML(x.k,{own:x.o,mod:modOf(i,x.k,M.ce)+ascMod(M.B,i),cls:M.fl.includes(i)?'flp':''}):''}</div>`).join('');
+ $('#board').innerHTML=M.B.map((x,i)=>i===M.blk?'<div class="cell blk" data-tip="Case enfumée par le Pétomane : personne ne peut y jouer."></div>':`<div class="cell ${!x&&can?'can':''}" data-c="${i}"${M.ce[i]!=null?` data-tip="${esc(cellTip(i,x))}"`:''}>${M.ce[i]!=null&&!x?`<span class="ce"><i style="background:${DOM[M.ce[i]].col}"></i>${DOM[M.ce[i]].nm}</span>`:''}${x?cardHTML(x.k,{own:x.o,mods:[0,1,2,3].map(d=>modOf(i,x.k,M.ce)+ascMod(M.B,i)+affMod(x,d)),cls:M.fl.includes(i)?'flp':''}):''}</div>`).join('');
  $('#mScore').innerHTML=`<span class="p">${score('p')}</span> – <span class="o">${score('o')}</span>`;
  $('#mLog').innerHTML=M.log.length?`<h3>Journal des coups</h3>${M.log.map((e,j)=>`<div class="le ${e.w} ${j===0?'new':''}"><b>${esc(e.t)}</b>${e.l.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`).join('')}`:'<h3>Journal des coups</h3><p class="mut" style="margin:0">Chaque coup sera expliqué ici.</p>';
  $('#mTurn').textContent=M.busy&&M.turn==='o'?'Il réfléchit…':M.turn==='p'&&!M.busy?(M.sel===null?'À toi : choisis une carte':'Pose-la sur une case libre'):''}
