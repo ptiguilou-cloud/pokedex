@@ -459,6 +459,46 @@
   </div>
 </header>
 
+<!-- ============ Bandeaux des jeux Nutons (à coller dans la page du Nutodex, là où le bandeau doit apparaître) ============
+     Les images vont dans un dossier « bandeaux/ » à côté de la page. Un seul bandeau à la fois, il change toutes les 5 s ;
+     au survol, il s'arrête. Pour les afficher tous empilés comme une signature de forum, ajoute la classe « empiles »
+     à la div : <div class="bandeaux-jeux empiles">. -->
+<style>
+  .bandeaux-zone { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  .bandeaux-jeux { position: relative; width: 100%; max-width: 700px; aspect-ratio: 350 / 19; margin: 8px auto; }
+  .bandeaux-jeux a { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; pointer-events: none; }
+  .bandeaux-jeux a.on { opacity: 1; pointer-events: auto; }
+  .bandeaux-jeux img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  .bandeaux-jeux a:hover img { filter: brightness(1.15); }
+  .bandeaux-jeux.empiles { aspect-ratio: auto; display: grid; gap: 3px; }
+  .bandeaux-jeux.empiles a { position: static; opacity: 1; pointer-events: auto; }
+  .bandeaux-jeux.empiles img { height: auto; }
+</style>
+<div class="bandeaux-zone">
+<div class="bandeaux-jeux">
+  <a href="https://ptiguilou-cloud.github.io/pokedex/reine-des-courees/jeu/#jouer"><img src="bandeaux/bandeau-reine-des-courees@2x.png" alt="Jouer à La Reine des Courées, le duel de cartes des courées"></a>
+  <a href="https://ptiguilou-cloud.github.io/pokedex/fosse99/"><img src="bandeaux/bandeau-fosse99@2x.png" alt="Jouer à Fosse 99, l'aventure au fond de la mine"></a>
+  <a href="https://ptiguilou-cloud.github.io/pokedex/estaminet-des-nutons/#jouer"><img src="bandeaux/bandeau-estaminet-des-nutons@2x.png" alt="Jouer à L'Estaminet des Nutons, le jeu de cartes de l'estaminet"></a>
+  <a href="https://ptiguilou-cloud.github.io/pokedex/safari-des-brumes/"><img src="bandeaux/bandeau-safari-des-brumes@2x.png" alt="Jouer au Safari des Brumes, photographie les Nutons cachés dans la brume"></a>
+  <a href="https://ptiguilou-cloud.github.io/pokedex/la-grande-ducasse/"><img src="bandeaux/bandeau-la-grande-ducasse@2x.png" alt="Jouer à La Grande Ducasse, le duel de cartes de la fête foraine"></a>
+</div>
+</div>
+<script>
+  (function () {
+    const zone = document.querySelector('.bandeaux-jeux');
+    if (!zone || zone.classList.contains('empiles')) return;
+    const liens = [...zone.querySelectorAll('a')];
+    let i = Math.floor(Math.random() * liens.length), pause = false;
+    const montre = () => liens.forEach((a, k) => a.classList.toggle('on', k === i));
+    montre();
+    zone.addEventListener('mouseenter', () => pause = true);
+    zone.addEventListener('mouseleave', () => pause = false);
+    setInterval(() => { if (!pause) { i = (i + 1) % liens.length; montre(); } }, 5000);
+  })();
+</script>
+<!-- ============ fin des bandeaux ============ -->
+
+
 <div class="visionneuse cache" id="visionneuse" role="dialog" aria-modal="true" aria-label="Guide">
   <button type="button" class="fermer" id="vFermer">✕ Fermer</button>
   <img id="vImg" alt="">
