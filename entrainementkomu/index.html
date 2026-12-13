@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entraînement Komu-Target</title>
+<meta name="claude:search" content="Simulateur d’entraînement au tir de palet sur cible avec du vent, inspiré de Komu-Target. On vise en plaçant un rond, puis on peut afficher une aide avec la visée conseillée et la trajectoire. Arène de sable et cible égyptienne.">
+<style>
+:root{--bg:#f3e6c8;--ink:#1d2340;--card:#fff8e6;--blue:#1f4e8c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#171a2b;--ink:#f1e4c2;--card:#242842;--blue:#3f74b8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#171a2b;--ink:#f1e4c2;--card:#242842;--blue:#3f74b8}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:12px}
+h1{font:700 21px Georgia,serif;margin:0 0 8px}
+canvas{width:100%;display:block;border:8px solid #6b5436;box-sizing:border-box;touch-action:none;cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button,select{font:inherit;padding:9px 14px;border-radius:6px;border:2px solid var(--blue);background:var(--card);color:var(--ink)}
+button.go{background:var(--blue);color:#fff;font-weight:700}
+#msg{min-height:42px;margin:10px 0 0;font-weight:600}
+small{display:block;opacity:.8;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Entraînement Komu-Target</h1>
+<canvas id="c" width="640" height="590" aria-label="Arène de tir"></canvas>
+<div class="row">
+<button class="go" id="shoot">Lancer</button>
+<button id="next">Nouvelle position</button>
+<label>Vent <select id="wf"><option value="r">au hasard</option><option value="0">calme</option><option value="1">léger</option><option value="2">modéré</option><option value="3">fort</option></select></label>
+<label><input type="checkbox" id="help"> Aide</label>
+</div>
+<p id="msg" aria-live="polite"></p>
+<small>Place le rond en touchant ou en glissant dans l’arène (flèches du clavier pour ajuster), puis lance. La physique est estimée à partir de quelques captures : rebonds, chocs entre palets et flèches au sol ne sont pas simulés.</small>
+</main>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),$=id=>document.getElementById(id);
+const R=87,NAMES=['Calme','Vent léger','Vent modéré','Vent fort'],K=[0,.15,.25,.35];
+let L,T,W,aim,puck=null,trail=null,anim=0,shots=0,total=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function fresh(){
+  cancelAnimationFrame(anim);anim=0;
+  L={x:rnd(150,490),y:550};T={x:rnd(120,520),y:rnd(115,260)};
+  const s=$('wf').value==='r'?Math.floor(rnd(0,4)):+$('wf').value;
+  W={s,a:rnd(0,Math.PI*2)};
+  aim={x:L.x,y:L.y-150};puck=trail=null;
+  $('msg').textContent='Place ton rond, puis lance.';draw();
+}
+function path(p){ // trajectoire pour un rond en p
+  const dx=(p.x-L.x)*1.25,dy=(p.y-L.y)*1.25,d=Math.hypot(dx,dy)*K[W.s];
+  return t=>{const e=1-(1-t)*(1-t);return{x:L.x+dx*e+Math.cos(W.a)*d*e*e,y:L.y+dy*e+Math.sin(W.a)*d*e*e}};
+}
+function best(){ // faux 10, puis 4/5
+  let f={x:T.x,y:T.y};
+  for(let i=0;i<30;i++){const d=Math.hypot(f.x-L.x,f.y-L.y)*K[W.s];
+    f={x:T.x-Math.cos(W.a)*d,y:T.y-Math.sin(W.a)*d};}
+  return{f,p:{x:L.x+(f.x-L.x)*.8,y:L.y+(f.y-L.y)*.8}};
+}
+function disc(p,r,fill,line){g.beginPath();g.arc(p.x,p.y,r,0,7);if(fill){g.fillStyle=fill;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=3;g.stroke()}}
+function dots(fn,col,r){for(let i=1;i<=24;i++)disc(fn(i/24),r,col)}
+function text(s,x,y,col,size=15){g.font=`bold ${size}px system-ui`;g.textAlign='center';g.lineWidth=4;g.strokeStyle='#1d2340';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
+function draw(){
+  g.fillStyle='#d9b477';g.fillRect(0,0,640,590);
+  g.strokeStyle='#cfa766';g.lineWidth=2;
+  for(let y=14;y<590;y+=18){g.beginPath();for(let x=0;x<=640;x+=16)g.lineTo(x,y+Math.sin(x/22+y)*3);g.stroke()}
+  disc(T,R,'#f0e0b8','#8a6d3b');disc(T,R*.78,'#2a9d96');disc(T,R*.53,'#1f4e8c');disc(T,R*.2,'#e8b93c','#8a6d3b');
+  text('10',T.x,T.y+5,'#fff');text('5',T.x,T.y-R*.34,'#fff',12);text('3',T.x,T.y-R*.62,'#fff',12);
+  // girouette
+  const o={x:588,y:52};disc(o,32,'#1f4e8c','#e8b93c');
+  if(W.s){g.save();g.translate(o.x,o.y);g.rotate(W.a);g.fillStyle='#ffe08a';g.beginPath();[[20,0],[4,-12],[4,-4],[-19,-4],[-19,4],[4,4],[4,12]].forEach(q=>g.lineTo(...q));g.fill();g.restore()}
+  text(NAMES[W.s],575,105,'#fff');
+  if($('help').checked){
+    const b=best();g.setLineDash([6,6]);
+    g.beginPath();g.moveTo(L.x,L.y);g.lineTo(b.f.x,b.f.y);g.strokeStyle='#5b2a86';g.lineWidth=2;g.stroke();g.setLineDash([]);
+    disc(b.f,9,null,'#5b2a86');text('faux 10',b.f.x,b.f.y-14,'#e9d5ff',13);
+    dots(path(b.p),'#fff',3);disc(b.p,13,null,'#fff');text('rond conseillé',b.p.x,b.p.y+32,'#fff',13);
+  }
+  for(let i=1;i<=20;i++)disc({x:L.x+(aim.x-L.x)*i/20,y:L.y+(aim.y-L.y)*i/20},4,'#22b8d6','#0f5f73');
+  disc(aim,13,null,'#0f5f73');
+  if(trail)dots(trail,'#b3261e',3);
+  disc(L,22,null,'#1d2340');disc(puck||L,13,'#d8453a','#fff');
+}
+function shoot(){
+  if(anim)return;
+  const fn=path(aim),t0=performance.now();trail=null;
+  const step=now=>{
+    const t=Math.min(1,(now-t0)/1100);puck=fn(t);draw();
+    if(t<1){anim=requestAnimationFrame(step);return}
+    anim=0;trail=fn;draw();
+    const d=Math.hypot(puck.x-T.x,puck.y-T.y),n=d<=R*.2?10:d<=R*.53?5:d<=R*.78?3:d<=R?1:0;
+    shots++;total+=n;
+    const way=[];if(n<10){if(puck.x<T.x-10)way.push('à gauche');if(puck.x>T.x+10)way.push('à droite');if(puck.y>T.y+10)way.push('trop court');if(puck.y<T.y-10)way.push('trop loin')}
+    $('msg').textContent=`${n} point${n>1?'s':''}${way.length?' ('+way.join(', ')+')':''}. Total : ${total} en ${shots} lancer${shots>1?'s':''}.`;
+  };
+  anim=requestAnimationFrame(step);
+}
+function setAim(x,y){if(anim)return;aim={x:Math.max(0,Math.min(640,x)),y:Math.max(0,Math.min(590,y))};puck=trail=null;draw()}
+function point(e){const r=c.getBoundingClientRect(),k=640/(r.width-16);setAim((e.clientX-r.left-8)*k,(e.clientY-r.top-8)*k)}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);point(e)};
+c.onpointermove=e=>{if(c.hasPointerCapture(e.pointerId))point(e)};
+addEventListener('keydown',e=>{const m={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[e.key];if(m&&e.target.tagName!=='SELECT'){e.preventDefault();setAim(aim.x+m[0],aim.y+m[1])}});
+$('shoot').onclick=shoot;$('next').onclick=fresh;$('wf').onchange=fresh;$('help').onchange=draw;
+fresh();
+</script>
+</body>
+</html>
