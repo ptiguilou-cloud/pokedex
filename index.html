@@ -209,6 +209,9 @@
   .lore { padding: 16px 18px; border-radius: var(--rayon); border: 1px solid var(--bord); font-size: 14px; line-height: 1.55;
     color: #d8d6e4; background: linear-gradient(120deg, rgba(145, 70, 255, .18), rgba(14, 14, 16, 0) 60%), var(--fond); }
   .lore b { color: var(--violet-clair); }
+  .lore-suite { margin-top: 6px; font-size: 13px; color: var(--gris); }
+  .lore-suite summary { cursor: pointer; color: var(--violet-clair); font-size: 13px; }
+  .lore-suite p { margin: 6px 0 0; }
   .bestiaire { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 10px; }
   .bete { position: relative; padding: 4px 4px 6px; border-radius: 6px; background: var(--fond2); border: 1px solid var(--bord);
     text-align: center; cursor: pointer; font: inherit; color: inherit; transition: transform .15s, border-color .15s; }
@@ -723,7 +726,9 @@ function afficherTable(d) {
 function afficherBestiaire(d) {
   const u = d.univers;
   if (!u) return;
-  $('lore').innerHTML = `<b>${esc(u.nom)}</b> — ${esc(u.lore)}`;
+  $('lore').innerHTML = `Les animaux des vieilles légendes du Nord se sont échappés des veillées : ce sont les <b>${esc(u.nom)}</b>. ` +
+    `Attrape-les en live à la lueur de ta Lampe de mineur, complète ton Dex et grimpe dans l'Arène !` +
+    `<details class="lore-suite"><summary>Lire toute la légende</summary><p>${esc(u.lore)}</p></details>`;
   const etat = c => c.etat || (c.decouvert ? 'decouvert' : 'inconnu');
   const nbDec = u.creatures.filter(c => etat(c) === 'decouvert').length;
   const nbVus = u.creatures.filter(c => etat(c) !== 'inconnu').length;
