@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Six suspects, des témoins, et l’un d’eux ment. Une nouvelle enquête chaque jour.">
+<link rel="canonical" href="https://ptiguilou-cloud.github.io/pokedex/chapardeurs/">
+<link rel="icon" type="image/png" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Les jeux des Nutons"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Chapardeurs !"><meta property="og:description" content="Six suspects, des témoins, et l’un d’eux ment. Une nouvelle enquête chaque jour."><meta property="og:url" content="https://ptiguilou-cloud.github.io/pokedex/chapardeurs/">
+<meta property="og:image" content="https://ptiguilou-cloud.github.io/pokedex/chapardeurs/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#274060">
+<title>Chapardeurs !</title>
+<style>
+@font-face{font-family:'Caprasimo';font-weight:400;font-display:swap;src:url(polices/caprasimo-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:500;font-display:swap;src:url(polices/figtree-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:700;font-display:swap;src:url(polices/figtree-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-weight:900;font-display:swap;src:url(polices/figtree-latin-900-normal.woff2) format('woff2')}
+</style>
+<style>
+/* Poste de police de village : bleu képi, mur clair gradué, orange de sifflet */
+:root{color-scheme:light;--bleu:#2f5fc9;--nuit:#142a5e;--mur:#e6effc;--orange:#ff7a2f;--jaune:#ffd34d;--encre:#12224a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bleu);color:#fff;font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.gros{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0}p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.large{max-width:1160px;margin:auto;padding-inline:max(16px,2vw)}
+.bt{min-height:44px;padding:8px 18px;border-radius:10px;background:var(--nuit);color:#fff;font-weight:900}.bt:hover{filter:brightness(1.25)}
+.go{background:var(--orange);color:var(--encre);font:400 20px/1.1 Caprasimo,Georgia,serif;padding:12px 24px;box-shadow:0 4px 0 #b44a10}
+.nu{aspect-ratio:1;background:url(nutons.webp) 0 0/1900% 1900% no-repeat;display:block;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;align-items:center;gap:8px;padding-block:10px}header h1{flex:1;font-size:clamp(20px,3vw,28px)}
+#crime{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding-block:8px 16px}
+#crime .nu{width:clamp(76px,12vw,124px)}#crime h2{font-size:clamp(24px,4.2vw,40px)}#crime p{margin-top:6px;max-width:58ch}
+.pot{background:var(--jaune);color:var(--encre);border-radius:50%;width:104px;aspect-ratio:1;display:grid;place-content:center;text-align:center;font-weight:700;font-size:14px;line-height:1.1;box-shadow:inset 0 0 0 5px #e0a91d}.pot .gros{font-size:32px}
+@media(max-width:560px){#crime{grid-template-columns:62px minmax(0,1fr);gap:6px 12px}#crime .nu{width:62px}.pot{position:absolute;right:12px;top:0;width:auto;aspect-ratio:auto;border-radius:20px;display:flex;gap:5px;align-items:baseline;padding:6px 12px;box-shadow:none}.pot .gros{font-size:20px}#crime{position:relative;padding-top:42px}#crime p{grid-column:1/-1}}
+</style>
+<header class="large"><h1>Chapardeurs !</h1><button class="bt" data-a="menu">Menu</button></header>
+<section class="large" id="crime"></section>
+
+<style>
+#mur{background:var(--mur);color:var(--encre);position:relative;padding-block:0 14px}
+#suspects{display:grid;grid-template-columns:repeat(var(--col),minmax(0,1fr))}
+.s{position:relative;display:flex;flex-direction:column;text-align:center;padding:0 5px 10px;width:100%;border-right:2px solid #c9d8f0}
+.s:last-child{border-right:0}
+.toise{position:relative;height:clamp(128px,17vw,176px);margin-inline:-5px;background:repeating-linear-gradient(#0000 0 26px,#b9cbea 26px 28px);display:flex;align-items:flex-end;justify-content:center;border-bottom:8px solid #a9bde0}
+.toise .nu{max-width:96%;transition:filter .2s,opacity .2s}
+.s h3{font-size:clamp(17px,2vw,20px);background:var(--encre);color:#fff;border-radius:7px;padding:5px 3px 6px;margin:-5px auto 6px;position:relative;width:calc(100% - 4px);overflow-wrap:anywhere}
+.s span{display:block;font-size:14px;line-height:1.3}.s b{font-weight:900}
+.d{display:flex!important;flex-wrap:wrap;justify-content:center;gap:0 9px;font-weight:900}.d i{font-style:normal}.d i::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:4px}
+.s.non .toise .nu{filter:grayscale(1);opacity:.25}.s.non span{opacity:.45}.s.non h3{background:#8b9abb}
+.s.non .toise::after{content:"";position:absolute;inset:12% 18%;background:linear-gradient(to top right,#0000 47%,#c5301f 47% 53%,#0000 53%),linear-gradient(to bottom right,#0000 47%,#c5301f 47% 53%,#0000 53%)}
+.s .tag{position:absolute;top:8px;left:50%;translate:-50% 0;z-index:2;border-radius:14px;padding:3px 10px;font-size:13px;font-weight:900;white-space:nowrap;background:#1d8a57;color:#fff}.s .tag.pas{background:#c5301f}
+.s.oui .toise{background-color:#bdeccd}.s.pasoui .toise{background-color:#f6cfc9}
+.accuse .s:not(.alibi){background:#ffe2cf}.accuse .s:not(.alibi) .toise{background-color:#ffd0b1}
+#barre{position:sticky;bottom:0;z-index:5;background:var(--nuit);color:#fff}#barre>div{display:flex;align-items:center;gap:12px;padding-block:9px;min-height:66px}#barre p{flex:1;line-height:1.3}
+#tem{padding-block:20px 46px}#tem>h2{font-size:24px;margin-bottom:4px}.liste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:12px;margin-top:14px}
+.t{display:grid;grid-template-columns:74px minmax(0,1fr);gap:4px 12px;align-items:center;background:#fff;color:var(--encre);border-radius:14px;padding:10px 12px}
+.t>.nu{width:74px;grid-row:span 2}.t q{quotes:none;font-weight:700;font-size:17px;line-height:1.3;display:block}.t small{font-size:14px;color:#4a5c88;display:block}
+.t.att{background:#23499f;color:#fff}.t.att small{color:#cfdcfb}.t .rang{display:flex;gap:8px;flex-wrap:wrap}.t .bt{padding:6px 13px;font-size:15px}
+.t .bt.clair{background:#dfe8fb;color:var(--encre)}.t .bt.on{background:var(--orange);color:var(--encre)}.t.ment{background:#ffdcc8}.t.vu{box-shadow:0 0 0 4px var(--jaune)}
+@media(max-width:700px){.s{border-bottom:2px solid #c9d8f0;margin-bottom:8px}.toise{height:134px}}
+</style>
+<main><section id="mur"><div class="large" id="suspects" style="padding-inline:0"></div></section>
+<section id="barre"><div class="large" id="barrein" aria-live="polite"></div></section>
+<section id="tem" class="large"></section></main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:24px;background:#fff;color:var(--encre);width:min(680px,calc(100vw - 20px));max-height:90vh;overflow:auto}dialog::backdrop{background:#0b1838cc}
+dialog h2{font-size:clamp(26px,5vw,36px);margin-bottom:8px}dialog h3{font-size:20px;margin:20px 0 8px}.rang2{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.niv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.niv button{background:#dfe8fb;border-radius:14px;padding:13px;text-align:left;line-height:1.35}.niv button:hover{background:#c8d8f8}.niv .j{background:var(--jaune);grid-column:1/-1}.niv b{font:400 20px/1.2 Caprasimo,Georgia,serif;display:block}
+.aveu{display:grid;grid-template-columns:min(150px,28%) minmax(0,1fr);gap:14px;align-items:center;background:var(--mur);border-radius:14px;padding:14px;margin-block:10px}.aveu .nu{width:100%}.aveu q{quotes:none;font:400 21px/1.25 Caprasimo,Georgia,serif}
+.bilan{display:grid;gap:3px;margin:8px 0;padding:0;list-style:none;font-size:15px}.bilan li{display:grid;grid-template-columns:34px 62px minmax(0,1fr);gap:8px;align-items:center}.bilan .nu{width:34px}.bilan b{border-radius:6px;padding:2px 0;text-align:center;font-size:13px;background:#d3f0dd}.bilan .m b{background:var(--orange)}
+input{font:inherit;min-height:44px;border:2px solid var(--encre);border-radius:10px;padding:6px 12px;width:150px;background:#fff;color:var(--encre)}dialog ul{padding-left:20px;margin:8px 0}dialog li{margin-bottom:5px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+
+<script src="musique.js"></script><script src="nutons.js"></script><script src="enquete.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),CLE='garde-champetre-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=(n,d=1)=>n.toLocaleString('fr-FR',{maximumFractionDigits:d});
+const RANGS=[[0,'Apprenti'],[200,'Garde'],[600,'Garde-chef'],[1400,'Brigadier'],[3000,'Commissaire'],[6000,'Préfet du beffroi'],[12000,'Terreur des chapardeurs']];
+let G={liards:0,resolues:0,ratees:0,serie:0,dernier:'',jours:{},son:true,regles:false,C:null},E=null,accuse=false,loupe=null;
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(G))}catch{}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),auj=()=>iso(new Date),hier=()=>{const d=new Date;d.setDate(d.getDate()-1);return iso(d)};
+const nu=(n,st='')=>`<i class="nu" style="background-position:${n.x%19/18*100}% ${Math.floor(n.x/19)/18*100}%;${st}"></i>`;
+const doms=n=>`<span class="d">${n.d.map(d=>`<i style="--c:${DOM[d][1]}">${DOM[d][0]}</i>`).join('')}</span>`;
+const metre=v=>v<1?nf(v*100)+' cm':nf(v)+' m',kilo=v=>v<1?nf(v*1000,0)+' g':nf(v)+' kg',rang=()=>RANGS.filter(r=>G.liards>=r[0]).at(-1);
+const garde=NUTONS.find(n=>n.num==440);
+
+let AC;const ton=(f,d,forme='triangle',vol=.08,gl=0,t0=0)=>{if(!G.son)return;try{AC??=new(window.AudioContext||webkitAudioContext);AC.resume();const t=AC.currentTime+t0,o=AC.createOscillator(),a=AC.createGain();o.type=forme;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*(1+gl)),t+d);a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a).connect(AC.destination);o.start(t);o.stop(t+d)}catch{}};
+const cri=n=>{const[f,forme,d,gl,k]=n.cri,q=Math.max(1,k|0),p=Math.min(.6,d)/q;for(let i=0;i<q;i++)ton(f*(1+i*.12),p,forme,/sine|tri/.test(forme)?.08:.03,Math.max(-.7,gl),i*p)};
+const sifflet=()=>[0,.22].forEach(t=>{ton(2300,.17,'sine',.07,.08,t);ton(2380,.17,'sine',.05,-.06,t)});
+
+/* --- ce que disent les témoins --- */
+const NOMBRE=['Aucun','Un','Deux'];
+function parole(E,i){const p=E.dit[i],n=p.non,v=i%3,ch=(...l)=>l[v%l.length];
+  if(p.k=='dom'){const d=DOM[p.d][0];return n?ch(`Rien à voir avec le domaine ${d}, ça, c’est sûr.`,`Il n’avait pas une once de ${d}.`,`Le domaine ${d} ? Non, pas lui.`):ch(`Ça sentait le domaine ${d} à plein nez.`,`Il est du domaine ${d}, j’en mets ma patte au feu.`,`Un ${d}, biloute ! Je les reconnais de loin.`)}
+  if(p.k=='mil')return n?ch(`Il n’habite pas ${MIL[p.m][1]}.`,`Chez lui, ce n’est pas ${MIL[p.m][1]}.`):ch(`Il habite ${MIL[p.m][1]}.`,`Je connais sa maison : c’est ${MIL[p.m][1]}.`);
+  if(p.k=='taille')return p.sup?`Il mesure plus de ${metre(p.v)}.`:`Il mesure moins de ${metre(p.v)}.`;
+  if(p.k=='poids')return p.sup?ch(`Le plancher craquait : plus de ${kilo(p.v)}.`,`Il pèse plus de ${kilo(p.v)}.`):ch(`Un poids plume : moins de ${kilo(p.v)}.`,`Il pèse moins de ${kilo(p.v)}.`);
+  const w=E.tem[i];
+  if(p.k=='moit')return p.sup?`Il est plus grand que moi. (${metre(w.taille)})`:`Il est plus petit que moi. (${metre(w.taille)})`;
+  if(p.k=='moip')return p.sup?`Il est plus lourd que moi. (${kilo(w.poids)})`:`Il est plus léger que moi. (${kilo(w.poids)})`;
+  if(p.k=='moid'){const l=w.d.map(d=>DOM[d][0]).join(' et ');return n?`On n’a aucun domaine en commun. Moi, c’est ${l}.`:`On a un domaine en commun. Moi, c’est ${l}.`}
+  if(p.k=='fini')return n?'Il peut encore évoluer, celui-là.':'Il a fini d’évoluer, il ne grandira plus.';
+  const x=E.tem[p.x].nom;return p.k=='menteur'?`N’écoutez pas ${x}, c’est un menteur !`:`${x} dit la vérité, je m’en porte garant.`}
+
+/* --- partie --- */
+function ouvrir(graine,niv,jour=''){G.C={graine:String(graine),niv,jour,ent:[],non:[],ment:[],err:[],fini:null};charge();sauver();$('dlg').close();sifflet();dessine();scrollTo({top:0})}
+const charge=()=>{E=enquete(G.C.graine,G.C.niv);accuse=false;loupe=null};
+const libre=n=>ouvrir(1000+Math.floor(Math.random()*9000),n);
+const pot=()=>Math.max(5,100-NIV[G.C.niv].cout*G.C.ent.length-30*G.C.err.length)*NIV[G.C.niv].x;
+function conclure(i){const C=G.C;accuse=false;if(C.fini)return;
+  if(i==E.coupable){const g=pot();C.fini={ok:true,gain:g,sur:certitude(E,C.ent)};G.liards+=g;G.resolues++;[523,659,784,1047].forEach((f,k)=>ton(f,.28,'triangle',.09,0,k*.13))}
+  else{C.err.push(i);if(!C.non.includes(i))C.non.push(i);if(C.err.length>1){C.fini={ok:false,gain:0};G.ratees++;[392,330,262].forEach((f,k)=>ton(f,.35,'triangle',.09,0,k*.16))}else{sauver();dessine();ton(180,.4,'sawtooth',.05,-.4);
+    return dlg(`<h2 id="dt">${E.sus[i].nom} a un alibi</h2><p>Tout le monde l’a vu à la ducasse. Encore une erreur et le coupable file. La prime perd ${30*NIV[C.niv].x} liards.</p><div class="rang2"><button class="bt go" data-a="ferme">Je reprends l’enquête</button></div>`)}}
+  if(C.jour){G.jours[C.jour]={ok:C.fini.ok,gain:C.fini.gain,n:C.ent.length};if(C.jour==auj()&&G.dernier!=C.jour){G.serie=C.fini.ok?(G.dernier==hier()?G.serie+1:1):0;G.dernier=C.jour}}
+  sauver();dessine();fin()}
+function fin(){const C=G.C,F=C.fini,s=E.sus[E.coupable],N=NIV[C.niv];
+  dlg(`<h2 id="dt">${F.ok?'Affaire classée !':'Le coupable a filé'}</h2><p>${F.ok?`Prime : <b>${F.gain} liards</b>. ${F.sur?`Tu pouvais en être sûr dès le ${F.sur}${F.sur==1?'er':'e'} témoignage.`:C.ent.length==E.tem.length?'':'Tu n’avais pas encore la preuve : quel flair !'}`:`C’était ${s.nom}. Il a laissé un mot.`}${C.jour&&G.serie>1&&F.ok?` Série : ${G.serie} jours.`:''}</p>
+  <div class="aveu">${nu(s)}<div><q>« ${E.crime[2]} »</q><p style="margin-top:8px"><b>${s.nom}</b>, ${s.habitat}</p></div></div>
+  <h3>${N.m>1?'Les menteurs':'Le menteur'} : ${E.ment.map(i=>E.tem[i].nom).join(' et ')}</h3><ul class="bilan">${E.tem.map((t,i)=>`<li class="${E.ment.includes(i)?'m':''}">${nu(t)}<b>${E.ment.includes(i)?'Ment':'Vrai'}</b><span>${parole(E,i)}</span></li>`).join('')}</ul>
+  <div class="rang2"><button class="bt go" data-a="suite">Affaire suivante</button>${C.jour?'<button class="bt" data-a="copier">Copier mon résultat</button>':''}<button class="bt" data-a="menu">Menu</button></div>`)}
+
+const dlg=h=>{const d=$('dlg');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0};
+const REGLES=`<ul><li>Interroge les témoins. Chaque témoignage fait baisser la prime.</li><li><b>L’un des témoins ment</b> (deux dans une affaire d’État). Tous les autres disent vrai.</li><li>Touche un suspect pour l’écarter. « Qui colle ? » montre à qui un témoignage correspond.</li><li>Accuse quand tu veux, même sans preuve. À la deuxième erreur, le coupable s’échappe.</li></ul>`;
+function menu(){const j=G.jours[auj()],r=rang(),s=RANGS[RANGS.indexOf(r)+1];dlg(`<h2 id="dt">${r[1]}</h2><p>${nf(G.liards)} liards gagnés${s?`, encore ${nf(s[0]-G.liards)} pour devenir ${s[1]}`:''}. Affaires classées : ${G.resolues}, ratées : ${G.ratees}.</p>
+  <h3>Ouvrir une affaire</h3><div class="niv"><button class="j" data-a="jour"><b>L’affaire du jour</b>${j?(j.ok?`Classée avec ${j.n} témoignage${j.n>1?'s':''}, ${j.gain} liards. Reviens demain !`:'Le coupable a filé. Reviens demain !'):`La même pour tout le monde. ${NIV[1].t}.`}</button>${NIV.map((n,i)=>`<button data-a="libre" data-v="${i}"><b>${n.n}</b>${n.t}. Prime jusqu’à ${(100-n.cout)*n.x}.</button>`).join('')}</div>
+  <h3>Rejouer un dossier</h3><div class="rang2" style="margin:0"><input id="dossier" inputmode="numeric" maxlength="8" aria-label="Numéro de dossier" placeholder="${esc(G.C.jour?'1234':G.C.graine)}"><button class="bt" data-a="dossier">Ouvrir en ${NIV[G.C.niv].n}</button></div>
+  <h3>Règles</h3>${REGLES}<div class="rang2"><button class="bt" data-a="ferme">Retour</button><button class="bt" data-a="son">${G.son?'Couper le son':'Remettre le son'}</button><button class="bt" data-mus>${Musique.texte()}</button></div>`)}
+
+const bascule=(l,v)=>{const i=l.indexOf(v);i<0?l.push(v):l.splice(i,1)};
+const ACT={menu,ferme(){$('dlg').close()},fin,
+ s(v){v=+v;if(G.C.fini)return fin();if(accuse){if(G.C.err.includes(v))return;const n=E.sus[v];cri(n);return dlg(`<h2 id="dt">Accuser ${n.nom} ?</h2><div class="aveu">${nu(n)}<p>${G.C.err.length?'C’est ta dernière chance.':'En cas d’erreur, la prime baisse et il te restera une chance.'} Prime actuelle : <b>${pot()} liards</b>.</p></div><div class="rang2"><button class="bt go" data-a="oui" data-v="${v}">C’est lui !</button><button class="bt" data-a="ferme">Pas encore</button></div>`)}
+  if(G.C.err.includes(v))return;bascule(G.C.non,v);ton(G.C.non.includes(v)?240:420,.09);sauver();dessine()},
+ oui(v){$('dlg').close();conclure(+v)},
+ accuser(){accuse=!accuse;loupe=null;dessine();if(accuse)$('mur').scrollIntoView({block:'start',behavior:'smooth'})},
+ ecoute(v){v=+v;if(G.C.fini||G.C.ent.includes(v))return;G.C.ent.push(v);cri(E.tem[v]);loupe=null;sauver();dessine()},
+ loupe(v){v=+v;loupe=loupe==v?null:v;dessine();if(loupe!=null&&!['honnete','menteur'].includes(E.dit[v].k))$('mur').scrollIntoView({block:'start',behavior:'smooth'})},
+ sansloupe(){const v=loupe;loupe=null;dessine();document.querySelector(`[data-t="${v}"]`)?.scrollIntoView({block:'center',behavior:'smooth'})},
+ ment(v){bascule(G.C.ment,+v);sauver();dessine()},
+ jour(){const j=auj();if(G.C.jour==j){$('dlg').close();if(G.C.fini)fin();return}if(G.jours[j])return;ouvrir('jour-'+j,1,j)},
+ libre(v){libre(+v)},suite(){libre(G.C.niv)},dossier(){const v=$('dossier').value.replace(/\D/g,'');if(v)ouvrir(v,G.C.niv)},
+ son(){G.son=!G.son;sauver();menu()},
+ async copier(){const C=G.C,t=`Chapardeurs ! · affaire du jour ${C.jour.split('-').reverse().join('/')}\n${C.fini.ok?`Classée avec ${C.ent.length} témoignages sur ${E.tem.length} · ${C.fini.gain} liards`:'Le coupable a filé'}${G.serie>1?` · série de ${G.serie} jours`:''}`;let ok=1;try{await navigator.clipboard.writeText(t)}catch{ok=0}const b=document.querySelector('[data-a=copier]');if(b)b.textContent=ok?'Copié !':'Copie refusée ici'}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.v);else if(e.target==$('dlg'))$('dlg').close()});
+
+/* --- affichage --- */
+function dessine(){const C=G.C,N=NIV[C.niv],foc=document.activeElement?.dataset?.k;
+  $('crime').innerHTML=`${nu(garde)}<div><h2>${E.crime[0]}</h2></div><div class="pot"><span class="gros">${C.fini?C.fini.gain:pot()}</span>liards<br></div><p style="grid-column:1/-1">${E.crime[1]} <b>${C.jour?'Affaire du jour':`${N.n}, dossier ${esc(C.graine)}`}.</b></p>`;
+  const S=$('suspects'),l=innerWidth<=700?2:N.s==10?5:N.s==8?4:innerWidth<900?3:6;S.style.setProperty('--col',l);S.className='large'+(accuse?' accuse':'');
+  const p=loupe!=null?E.dit[loupe]:null,meta=p&&['honnete','menteur'].includes(p.k);
+  S.innerHTML=E.sus.map((s,i)=>{const r=p&&!meta?colle(p,s,E.tem[loupe]):null,al=C.err.includes(i),h=Math.round(44+52*Math.min(1,Math.pow(s.taille/2.6,.5)));
+    return`<button class="s ${C.non.includes(i)?'non':''} ${al?'alibi':''} ${r==null?'':r?'oui':'pasoui'}" data-a="s" data-v="${i}" data-k="s${i}" aria-pressed="${C.non.includes(i)}">${r!=null?`<em class="tag ${r?'':'pas'}" style="font-style:normal">${r?'Colle':'Ne colle pas'}</em>`:al?'<em class="tag pas" style="font-style:normal">Alibi</em>':''}<div class="toise">${nu(s,`height:${h}%`)}</div><h3>${s.nom}</h3>${doms(s)}<span><b>${metre(s.taille)}</b>, <b>${kilo(s.poids)}</b></span><span>${MIL[s.milieu][0]}</span><span>${s.stade==s.stades?'A fini d’évoluer':'Peut encore évoluer'}</span></button>`}).join('');
+  const reste=N.s-C.non.length;
+  $('barrein').innerHTML=C.fini?`<p>${C.fini.ok?'Affaire classée.':'Le coupable a filé.'}</p><button class="bt" data-a="fin">Le dossier</button><button class="bt go" data-a="suite">Suivante</button>`
+   :accuse?`<p><b>Qui accuses-tu ?</b> Touche un suspect.</p><button class="bt" data-a="accuser" data-k="acc">Annuler</button>`
+   :p&&!meta?`<p><b>${E.tem[loupe].nom} :</b> ${parole(E,loupe)}</p><button class="bt" data-a="sansloupe">Revenir</button>`
+   :`<p>${C.ent.length?`${reste} suspect${reste>1?'s':''} en lice. Touche un suspect pour l’écarter.`:'Interroge un premier témoin, plus bas.'}</p><button class="bt go" data-a="accuser" data-k="acc">Accuser</button>`;
+  $('tem').innerHTML=`<h2>Les témoins</h2><p>${N.m>1?'Deux d’entre eux mentent.':'L’un d’entre eux ment.'} Chaque témoignage coûte ${N.cout*N.x} liards de prime.</p><div class="liste">${E.tem.map((t,i)=>{const o=C.ent.includes(i)||C.fini;
+    if(!o)return`<div class="t att" data-t="${i}">${nu(t)}<div><h3>${t.nom}</h3><small>${t.habitat}</small></div><div class="rang"><button class="bt" data-a="ecoute" data-v="${i}" data-k="e${i}">Interroger</button></div></div>`;
+    const q=E.dit[i],mt=['honnete','menteur'].includes(q.k);
+    return`<div class="t ${C.ment.includes(i)?'ment':''} ${loupe==i||meta&&p.x==i?'vu':''}" data-t="${i}">${nu(t)}<div><small><b>${t.nom}</b>, ${t.habitat}</small><q>« ${parole(E,i)} »</q></div>${C.fini?'':`<div class="rang">${mt?'':`<button class="bt clair ${loupe==i?'on':''}" data-a="loupe" data-v="${i}" data-k="l${i}">Qui colle ?</button>`}<button class="bt clair ${C.ment.includes(i)?'on':''}" data-a="ment" data-v="${i}" data-k="m${i}" aria-pressed="${C.ment.includes(i)}">Menteur ?</button></div>`}</div>`}).join('')}</div>`;
+  if(foc)document.querySelector(`[data-k="${foc}"]`)?.focus({preventScroll:true})}
+let lw=innerWidth;addEventListener('resize',()=>{if(E&&innerWidth!=lw){lw=innerWidth;dessine()}});
+
+Musique.pret({duree:111.64880,son:()=>G.son});
+const boot=d=>{try{const x=d?.jours?d:JSON.parse(localStorage.getItem(CLE)||'null');if(x?.jours)G={...G,...x}}catch{}
+  if(!G.C)G.C={graine:'1789',niv:0,jour:'',ent:[],non:[],ment:[],err:[],fini:null};charge();dessine();
+  if(!G.regles){G.regles=true;sauver();dlg(`<h2 id="dt">Garde, au rapport !</h2><p>Des chapardages agitent le village. Les suspects sont alignés contre le mur, les témoins attendent dehors.</p>${REGLES}<div class="rang2"><button class="bt go" data-a="ferme">J’ouvre l’enquête</button></div>`)}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>G);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script src="vers-les-jeux.js"></script></body></html>

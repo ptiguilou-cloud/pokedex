@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Deux bonbons pareils qui se touchent n’en font plus qu’un, plus gros. Jusqu’où tiendra le bocal ?">
+<link rel="canonical" href="https://ptiguilou-cloud.github.io/pokedex/bourelettes/">
+<link rel="icon" type="image/png" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Les jeux des Nutons"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Bourelettes"><meta property="og:description" content="Deux bonbons pareils qui se touchent n’en font plus qu’un, plus gros. Jusqu’où tiendra le bocal ?"><meta property="og:url" content="https://ptiguilou-cloud.github.io/pokedex/bourelettes/">
+<meta property="og:image" content="https://ptiguilou-cloud.github.io/pokedex/bourelettes/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c2386b">
+<title>Bourelettes</title>
+<style>
+@font-face{font-family:'Shrikhand';font-weight:400;font-display:swap;src:url(polices/shrikhand-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Quicksand';font-weight:600;font-display:swap;src:url(polices/quicksand-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Quicksand';font-weight:700;font-display:swap;src:url(polices/quicksand-latin-700-normal.woff2) format('woff2')}
+</style>
+<style>
+/* Confiserie de ducasse : framboise, menthe à l'eau, sucre */
+:root{color-scheme:light;--fr:#d4235f;--fonce:#7a0f3c;--menthe:#a9ead6;--sucre:#fff7fa;--or:#ffcb3d}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--fonce);color:var(--sucre);font:700 16px/1.35 Quicksand,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,.gros{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.1;margin:0}p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.bt{min-height:44px;padding:8px 16px;border-radius:22px;background:var(--fonce);color:var(--sucre)}.bt:hover{filter:brightness(1.2)}.bt:disabled{opacity:.45;cursor:default}
+.go{background:var(--or);color:var(--fonce);font:400 21px/1.1 Shrikhand,Georgia,serif;padding:12px 26px 13px;border-radius:28px;box-shadow:0 4px 0 #c18f0c}
+.nu{aspect-ratio:1;background:url(nutons.webp) 0 0/1100% 800% no-repeat;display:block;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;gap:10px;align-items:center;background:var(--fr);padding:7px max(12px,1.5vw)}header .p{line-height:1.05}header .p small{font-size:13px;display:block}header .p .gros{font-size:clamp(24px,4vw,32px)}
+#com{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:1.2}#com .nu{width:46px;background-color:var(--sucre);border-radius:50%}
+#scene{flex:1;position:relative;background:var(--menthe)}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:pointer}
+footer{background:var(--fr);padding:7px max(12px,1.5vw) 9px}#outils{display:flex;gap:9px;justify-content:center;align-items:center}#outils .bt.on{outline:4px solid var(--or)}
+.sucre{width:clamp(80px,17vw,170px);font-size:13px;line-height:1.2}.sucre div{height:10px;border-radius:6px;background:#8d1343;overflow:hidden;margin-top:3px}.sucre i{display:block;height:100%;background:var(--or)}
+#ronde{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:6px}#ronde .nu{width:clamp(25px,6.4vw,38px);background-color:var(--sucre);border-radius:50%}#ronde .inc{filter:brightness(0);opacity:.28}
+#voile{position:absolute;inset:0;display:none;overflow:auto;background:#7a0f3cc4;padding:12px;color:#4a0a26}#voile.on{display:grid;place-items:center}
+.pan{background:var(--sucre);border-radius:26px;padding:22px;width:min(700px,100%);margin:auto;text-align:center}.pan h2{font-size:clamp(30px,7vw,46px);color:var(--fr)}.pan h3{font-size:22px;margin:20px 0 4px;color:var(--fr)}.pan>p{max-width:52ch;margin:7px auto}
+.rang{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:14px}.score{font-size:clamp(52px,14vw,88px);color:var(--fr)}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:10px;margin-top:10px;text-align:left}
+.set{background:#ffe1ec;border-radius:18px;padding:11px 13px;line-height:1.3;display:block;width:100%;text-align:left;font-size:15px}.set:hover:not(:disabled){background:#ffd0e0}.set.pris{outline:4px solid var(--fr)}.set b{font:400 19px/1.2 Shrikhand,Georgia,serif;display:block}.set:disabled{cursor:default}
+.set span.f{display:flex;margin:5px 0}.set .nu{width:9.09%}.set.ferme .nu{filter:brightness(0);opacity:.3}.prix{display:inline-block;margin-top:5px;background:var(--fr);color:#fff;border-radius:14px;padding:3px 12px}.set:disabled .prix{background:#a98694}
+@media(max-width:520px){header{gap:7px}header .rec{display:none}#outils{gap:6px}#outils .bt{padding:8px 12px;font-size:15px}.pan{padding:18px 13px}}
+</style></head><body>
+<header><div class="p"><small>Score</small><span class="gros" id="sc">0</span></div><div id="com"></div><div class="p rec"><small>Record</small><span class="gros" id="rec">0</span></div><button class="bt" data-a="menu">Menu</button></header>
+<div id="scene"><canvas id="cv" tabindex="0" aria-label="Le bocal. Flèches gauche et droite pour viser, Espace pour lâcher."></canvas><div id="voile"></div></div>
+<footer><div id="outils"></div><div id="ronde"></div></footer>
+<script src="musique.js"></script><script src="matter.min.js"></script><script src="sets.js"></script><script src="bocal.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),CLE='bourelettes-v1',cv=$('cv'),g=cv.getContext('2d'),nf=n=>Math.round(n).toLocaleString('fr-FR'),doux=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TON=['#7fd36b','#ffc21f','#ff8433','#8f6fd1','#4aa8e8','#ff7fae','#1fb58c','#f0486b','#b5713a','#3f74d6','#d4235f'];
+let G={liards:0,sets:['bocal'],set:'bocal',record:0,parties:0,jours:{},son:true,vus:{},partie:null,regles:false},J=null,X=LARG/2,fx=[],attente=0,marteau=false,secousse=0,W=0,HT=0,acc=0,av=0,tenu={},sale=0,dernierCompte=0,bat=0;
+const img=new Image;img.src='nutons.webp';const sauver=()=>{G.partie=J&&!J.fini?sauve(J):null;try{localStorage.setItem(CLE,JSON.stringify(G))}catch{}};
+const idx=id=>Math.max(0,SETS.findIndex(s=>s.id==id)),S=()=>idx(G.set),nom=k=>SETS[S()].n[k][0];
+const nu=(s,k,c='')=>`<i class="nu ${c}" style="background-position:${k*10}% ${s/7*100}%"></i>`,prix=()=>200+100*G.sets.length;
+const auj=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let AC;const ton=(f,d,forme='triangle',vol=.08,gl=0,t0=0)=>{if(!G.son)return;try{AC??=new(window.AudioContext||webkitAudioContext);AC.resume();const t=AC.currentTime+t0,o=AC.createOscillator(),a=AC.createGain();o.type=forme;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(35,f*(1+gl)),t+d);a.gain.setValueAtTime(vol,t);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a).connect(AC.destination);o.start(t);o.stop(t+d)}catch{}};
+const cri=k=>{const[f,forme,d,gl,m]=SETS[S()].n[k][2],q=Math.max(1,m|0),p=Math.min(.5,d)/q;for(let i=0;i<q;i++)ton(f*(1+i*.12),p,forme,/sine|tri/.test(forme)?.07:.025,Math.max(-.7,gl),i*p)};
+const GAMME=[523,587,659,784,880,1047,1175,1319];
+
+function lancer(gr,jour=false){J=bocal(gr,jour);fx=[];dernierCompte=0;attente=0;marteau=false;ferme();vu(J.cur);vu(J.suiv);sauver();dessine()}
+const vu=k=>{if(k>=0){const v=G.vus[G.set]||0;if(k>v)G.vus[G.set]=k}};
+function lache(){if(!J||J.fini||attente>0||$('voile').className)return;const k=J.cur;lacherB(J,X);X=borneX(J.cur,X);attente=.42;ton(k<0?700:460-k*35,.09,'sine',.07,-.3);sale=1}
+const eclat=(x,y,n,c,v)=>{for(let i=0;i<n;i++){const a=Math.random()*7,s=v*(.3+Math.random());fx.push({k:'pt',x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-30,c,d:.4+Math.random()*.4})}};
+const mot=(x,y,s,t=26,c='#ffcb3d')=>fx.push({k:'mot',x,y,s,c,h:t,d:1.1});
+function evenements(){for(const e of J.ev.splice(0)){const[k,a,b,c]=e;
+  if(k=='fusion'){const p=a.position;a.ne=1;vu(a.k);eclat(p.x,p.y,8+a.k*2,TON[a.k],90+a.k*18);ton(GAMME[Math.min(7,c-1)],.22,'triangle',.1);ton(GAMME[Math.min(7,c-1)]*1.5,.18,'sine',.05,0,.05);if(a.k>4)cri(a.k);mot(p.x,p.y-a.r*.4,c>1?`+${b} ×${c}`:`+${b}`,20+Math.min(16,a.k*1.5+c*2),c>2?'#ffcb3d':'#fff');secousse=Math.max(secousse,a.k*.8+c)}
+  else if(k=='record')mot(LARG/2,120,nom(a)+' !',34);
+  else if(k=='commande'){mot(LARG/2,70,`Commande livrée ! +${b}`,24,'#a9ead6');[659,784,988].forEach((f,i)=>ton(f,.2,'triangle',.09,0,.1+i*.09))}
+  else if(k=='outil'){mot(LARG/2,170,'Un coup de main !',24);ton(990,.3,'triangle',.08,.3)}
+  else if(k=='serie')mot(LARG/2,210,a>5?'Quelle chaîne, biloute !':`Chaîne de ${a} !`,28);
+  else if(k=='legende'){mot(a.x,a.y,`POUF ! +${b}`,40);eclat(a.x,a.y,70,'#ffcb3d',420);eclat(a.x,a.y,40,'#d4235f',330);secousse=18;[523,659,784,1047,1319].forEach((f,i)=>ton(f,.4,'triangle',.1,0,i*.09))}
+  else if(k=='toc')ton(170-Math.min(9,a.k)*9,.05,'sine',Math.min(.07,b*.006),-.3);
+  else if(k=='croque'){eclat(a.x,a.y,24,TON[Math.max(0,a.k)],230);ton(240,.12,'square',.06,-.5)}
+  else if(k=='fin')perdu()}
+  dessine()}
+function perdu(){const l=Math.max(5,Math.round(J.score/50))+J.faites*10;G.liards+=l;G.parties++;const rec=J.score>G.record;G.record=Math.max(G.record,J.score);if(J.jour)G.jours[J.graine]=Math.max(G.jours[J.graine]||0,J.score);sauver();[392,330,262].forEach((f,i)=>ton(f,.35,'triangle',.09,0,i*.16));
+  const j=J,av2=G.sets.length<SETS.length&&G.liards>=prix();setTimeout(()=>{if(j!=J)return;panneau(`<h2>Le bocal déborde !</h2><div class="gros score">${nf(J.score)}</div><p>${rec?'Nouveau record ! ':`Record : ${nf(G.record)}. `}Plus gros Nuton : ${nom(J.max)}. Commandes livrées : ${J.faites}.</p><p>Tu gagnes <b>${l} liards</b> (${nf(G.liards)} en poche).${G.sets.length<SETS.length?av2?' De quoi ouvrir un nouveau set !':` Prochain set dans ${nf(prix()-G.liards)} liards.`:''}</p><div class="rang"><button class="bt go" data-a="neuve">Encore !</button>${av2?'<button class="bt" data-a="sets">Choisir un set</button>':''}${J.jour?'<button class="bt" data-a="copier">Copier mon score</button>':''}<button class="bt" data-a="menu">Menu</button></div>`)},1300)}
+
+const panneau=h=>{$('voile').innerHTML=`<div class="pan">${h}</div>`;$('voile').className='on';$('voile').scrollTop=0},ferme=()=>{$('voile').className=''};
+function menu(){const j=G.jours[auj()],c=J&&!J.fini;panneau(`<h2>Bourelettes</h2><p>Deux Nutons pareils qui se touchent n’en font plus qu’un, plus gros. Lâche-les bien, et ne laisse pas le bocal déborder.</p><div class="rang">${c?'<button class="bt go" data-a="ferme">Jouer</button>':'<button class="bt go" data-a="neuve">Nouveau bocal</button>'}<button class="bt" data-a="sets">Mes sets (${G.sets.length} sur ${SETS.length})</button></div>
+  <div class="rang">${c?'<button class="bt" data-a="neuve">Nouveau bocal</button>':''}<button class="bt" data-a="jour">Bocal du jour${j?` (${nf(j)})`:''}</button><button class="bt" data-a="son">${G.son?'Couper le son':'Remettre le son'}</button><button class="bt" data-mus>${Musique.texte()}</button></div>
+  <h3>Bon à savoir</h3><p>Bouge puis lâche, à la souris ou au doigt. La <b>bêtise</b> rayée fusionne avec n’importe qui. Les commandes, en haut, rapportent des points et du sucre. Une jauge de sucre pleine donne un coup de main : secouer le bocal ou croquer un Nuton gênant.</p><p>Record : ${nf(G.record)} · ${nf(G.liards)} liards</p>`)}
+function sets(){const p=prix();panneau(`<h2>Mes sets</h2><p>Tu as <b>${nf(G.liards)} liards</b>. Débloque les sets dans l’ordre que tu veux. Seuls les Nutons changent, les règles restent les mêmes, et tu peux changer en pleine partie.</p><div class="sets">${SETS.map((s,i)=>{const o=G.sets.includes(s.id);return`<button class="set ${o?'':'ferme'} ${G.set==s.id?'pris':''}" data-a="${o?'prends':'ouvre'}" data-v="${s.id}" ${o||G.liards>=p?'':'disabled'}><b>${s.nom}</b>${s.t}<span class="f">${s.n.map((_,k)=>nu(i,k)).join('')}</span>${o?G.set==s.id?'Dans le bocal':'Choisir':`<span class="prix">Débloquer : ${p} liards</span>`}</button>`}).join('')}</div><div class="rang"><button class="bt go" data-a="${J&&!J.fini?'ferme':'neuve'}">${J&&!J.fini?'Jouer':'Nouveau bocal'}</button><button class="bt" data-a="menu">Menu</button></div>`)}
+const ACT={menu,sets,ferme,neuve(){lancer(Math.random().toString(36).slice(2,9))},jour(){lancer(auj(),true)},son(){G.son=!G.son;sauver();menu()},
+ prends(v){G.set=v;for(const b of J.b)vu(b.k);vu(J.cur);vu(J.suiv);cri(Math.max(0,J.cur));sauver();dessine();sets()},ouvre(v){const p=prix();if(G.liards<p||G.sets.includes(v))return;G.liards-=p;G.sets.push(v);[523,659,784,1047].forEach((f,i)=>ton(f,.25,'triangle',.09,0,i*.1));ACT.prends(v)},
+ secoue(){if($('voile').className||J.fini||!secouer(J))return;secousse=16;for(let i=0;i<6;i++)ton(120+i*20,.12,'triangle',.1,-.3,i*.06);mot(LARG/2,150,'Et hop !',30);dessine();sauver()},
+ croque(){if(J.fini||J.outils<1)return;marteau=!marteau;dessine()},
+ async copier(){let ok=1;try{await navigator.clipboard.writeText(`Bourelettes · bocal du jour ${J.graine.split('-').reverse().join('/')}\n${nf(J.score)} points · plus gros : ${nom(J.max)} · ${J.faites} commandes`)}catch{ok=0}const b=document.querySelector('[data-a=copier]');if(b)b.textContent=ok?'Copié !':'Copie refusée ici'}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a](b.dataset.v)});
+
+/* --- commandes --- */
+let E=1,OX=0,OY=0,appui=false;const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left-OX)/E,y:(e.clientY-r.top-OY)/E}};
+cv.addEventListener('pointerdown',e=>{if($('voile').className||!J)return;const p=pt(e);if(marteau){const b=J.b.find(b=>Math.hypot(b.position.x-p.x,b.position.y-p.y)<b.r);if(b){croquer(J,b);evenements();sauver()}marteau=false;dessine();return}appui=true;X=borneX(J.cur,p.x);try{cv.setPointerCapture(e.pointerId)}catch{}});
+cv.addEventListener('pointermove',e=>{if(!J||marteau)return;if(e.pointerType=='mouse'||appui)X=borneX(J.cur,pt(e).x)});
+cv.addEventListener('pointerup',()=>{if(appui){appui=false;lache()}});cv.addEventListener('pointercancel',()=>appui=false);
+addEventListener('keydown',e=>{if($('voile').className||!J)return;if(/Arrow(Left|Right)/.test(e.key))tenu[e.key]=1;else if(e.key==' '&&!e.target.closest('button'))lache();else return;e.preventDefault()});addEventListener('keyup',e=>tenu[e.key]=0);
+
+/* --- HTML --- */
+let memo='';
+function dessine(){if(!J)return;const s=S();$('sc').textContent=nf(J.score);$('rec').textContent=nf(Math.max(G.record,J.score));
+  const h=[J.com.k,J.com.fait,J.com.n,s,J.outils,J.sucre,marteau,J.fini,G.vus[G.set],J.max].join();if(h==memo)return;memo=h;
+  $('com').innerHTML=`${nu(s,J.com.k)}<span>Commande :<br>${J.com.n>1?`${J.com.fait} sur ${J.com.n} `:'un '}${nom(J.com.k)}</span>`;
+  $('outils').innerHTML=`<div class="sucre">Sucre<div><i style="width:${Math.min(100,J.sucre)}%"></i></div></div><button class="bt" data-a="secoue" ${J.outils<1||J.fini?'disabled':''}>Secouer</button><button class="bt ${marteau?'on':''}" data-a="croque" ${J.outils<1||J.fini?'disabled':''}>${marteau?'Lequel ?':'Croquer'}</button><span aria-label="Coups de main restants">× ${J.outils}</span>`;
+  const v=G.vus[G.set]||0;$('ronde').innerHTML=RAYON.map((_,k)=>nu(s,k,k>v?'inc':'')).join('')}
+
+/* --- dessin --- */
+let fond=null;
+function taille(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;W=r.width;HT=r.height;cv.width=W*d;cv.height=HT*d;E=Math.min(W/(LARG+44),HT/(HAUT+128));OX=(W-LARG*E)/2;OY=HT-(HAUT+30)*E;fond=null}
+const ro=new ResizeObserver(taille);ro.observe(cv);
+const rr=(c,f,x,y,w,h,r)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+function decor(){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d'),d=cv.width/W;c.scale(d,d);
+  for(let x=0,i=0;x<W;x+=44,i++){c.fillStyle=i%2?'#a9ead6':'#c3f2e3';c.fillRect(x,0,44,HT)}
+  c.translate(OX,OY);c.scale(E,E);const x0=-OX/E,x1=LARG+OX/E,y0=-OY/E;
+  // auvent
+  for(let x=Math.floor(x0/40)*40,i=0;x<x1;x+=40,i++){c.fillStyle=(Math.floor(x/40)%2)?'#d4235f':'#fff7fa';c.beginPath();c.moveTo(x,y0);c.lineTo(x+40,y0);c.lineTo(x+40,y0+20);c.arc(x+20,y0+20,20,0,Math.PI);c.fill()}
+  // étagères et bocaux
+  if(OX/E>70){let q=5;const al=()=>(q=q*16807%2147483647)/2147483647;for(const y of[95,235,375])for(const s of[0,1]){const a=s?LARG+44:x0,b=s?x1:-44;rr(c,'#b5713a',a,y+40,b-a,11,3);rr(c,'#8a4f22',a,y+48,b-a,5,2);for(let x=s?a+10:b-68;s?x+58<b+30:x>a-40;x+=s?74:-74){const t=TON[al()*11|0],u=TON[al()*11|0];rr(c,'#ffffffa8',x,y-38,58,78,12);c.save();c.beginPath();c.roundRect(x+4,y-20,50,57,9);c.clip();for(let k=0;k<26;k++){c.fillStyle=k%2?t:u;c.beginPath();c.arc(x+6+al()*46,y-10+al()*46,6.5,0,7);c.fill();c.fillStyle='#fff9';c.beginPath();c.arc(x+4+al()*46,y-12+al()*46,1.8,0,7);c.fill()}c.restore();rr(c,'#fff8',x+8,y-32,7,60,4);rr(c,t,x+4,y-50,50,14,6)}}}
+  // comptoir
+  rr(c,'#fff7fa',x0-10,HAUT+10,x1-x0+20,14,0);rr(c,'#f3bccf',x0-10,HAUT+22,x1-x0+20,60,0);
+  // bocal (arrière)
+  c.fillStyle='#7a0f3c26';c.beginPath();c.ellipse(LARG/2,HAUT+16,LARG/2+20,9,0,0,7);c.fill();rr(c,'#fffafccf',-13,-4,LARG+26,HAUT+17,[8,8,34,34]);fond=o}
+function boulon(k,x,y,r,a,s,mort){g.save();g.translate(x,y);
+  if(k==JOKER){g.rotate(a);g.beginPath();g.arc(0,0,r,0,7);g.clip();for(let i=0;i<10;i++){g.fillStyle=['#d4235f','#fff','#ffcb3d','#fff','#1fb58c'][i%5];g.fillRect(-r+i*r/5,-r,r/5+1,2*r)}g.restore();g.save();g.translate(x,y);g.strokeStyle='#7a0f3c';g.lineWidth=2.5;g.beginPath();g.arc(0,0,r-1,0,7);g.stroke()}
+  else{g.fillStyle=TON[k];g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle='#fff7fa';g.beginPath();g.arc(0,0,r*.86,0,7);g.fill();g.globalAlpha=.2;g.fillStyle=TON[k];g.beginPath();g.arc(0,0,r*.86,0,7);g.fill();g.globalAlpha=1;g.save();g.rotate(a);const w=r*1.66;if(img.complete)g.drawImage(img,k*200,s*200,200,200,-w/2,-w/2,w,w);g.restore()}
+  g.fillStyle='#ffffffb0';g.beginPath();g.ellipse(-r*.42,-r*.62,r*.27,r*.11,-.6,0,7);g.fill();if(mort){g.strokeStyle='#d4235f';g.lineWidth=4;g.beginPath();g.arc(0,0,r-1,0,7);g.stroke()}g.restore()}
+function image(ts){requestAnimationFrame(image);const dt=Math.min(.05,(ts-av)/1000||0);av=ts;if(!W||!J)return;const ouvert=!$('voile').className,s=S();
+  if(ouvert&&!J.fini){attente=Math.max(0,attente-dt);if(tenu.ArrowLeft)X=borneX(J.cur,X-260*dt);if(tenu.ArrowRight)X=borneX(J.cur,X+260*dt);acc+=dt;while(acc>=1/60){acc-=1/60;pasB(J)}if(J.ev.length)evenements();const n=J.compte||0;if(n!=dernierCompte){if(n&&(n<dernierCompte||!dernierCompte)){ton(n==1?880:n==2?740:620,.2,'square',.05);bat=1}else if(!n&&dernierCompte&&!J.fini){mot(LARG/2,150,'Sauvé !',36,'#a9ead6');ton(784,.2);ton(1047,.25,'triangle',.08,0,.1)}dernierCompte=n}if(sale&&(sale+=dt)>2.5){sale=0;sauver()}}
+  if(!fond)decor();g.setTransform(1,0,0,1,0,0);g.drawImage(fond,0,0);const d=cv.width/W;g.scale(d,d);secousse*=.87;const sh=doux||secousse<.4?0:(Math.random()-.5)*secousse*.6;g.translate(OX+sh,OY+sh*.6);g.scale(E,E);
+  const al=J.alerte||0;g.setLineDash([9,8]);g.lineWidth=3;g.strokeStyle=al>.05?`rgba(212,35,95,${.6+.4*Math.sin(ts/90)})`:'#d4235f66';g.beginPath();g.moveTo(0,LIGNE);g.lineTo(LARG,LIGNE);g.stroke();g.setLineDash([]);
+  if(!J.fini){const k=J.cur,r=rayonDe(k),q=1-Math.min(1,attente/.42);X=borneX(k,X);if(!marteau){g.fillStyle='#d4235f1c';g.fillRect(X-1.5,-30,3,HAUT+30);boulon(k,X,-50,r*(.4+.6*q),0,s)}
+    const cote=OX/E>135,nx=cote?LARG+122:LARG-8,ny=cote?-8:-96;g.font='700 13px Quicksand,sans-serif';g.textAlign='right';g.fillStyle='#7a0f3c';{rr(g,'#fff7faeb',nx-104,ny-17,122,34,17);g.fillStyle='#7a0f3c';g.fillText('Ensuite',nx-32,ny+5);boulon(J.suiv,nx-6,ny,13,0,s)}}
+  for(const b of J.b){const n=b.ne?Math.min(1,.55+b.age/22)*(b.age<22?1+.12*Math.sin(b.age/22*Math.PI):1):1;boulon(b.k,b.position.x,b.position.y,b.r*n,b.angle,s,marteau||b.haut>40)}
+  // verre
+  g.lineWidth=7;g.strokeStyle='#ffffffd0';g.beginPath();g.moveTo(-9,-6);g.lineTo(-9,HAUT-20);g.quadraticCurveTo(-9,HAUT+9,20,HAUT+9);g.lineTo(LARG-20,HAUT+9);g.quadraticCurveTo(LARG+9,HAUT+9,LARG+9,HAUT-20);g.lineTo(LARG+9,-6);g.stroke();g.lineWidth=2;g.strokeStyle='#7a0f3c55';g.beginPath();g.moveTo(-13,-6);g.lineTo(-13,HAUT-20);g.quadraticCurveTo(-13,HAUT+13,20,HAUT+13);g.lineTo(LARG-20,HAUT+13);g.quadraticCurveTo(LARG+13,HAUT+13,LARG+13,HAUT-20);g.lineTo(LARG+13,-6);g.stroke();rr(g,'#ffffff66',8,30,9,HAUT*.55,5);for(const x of[-20,LARG+4])rr(g,'#ffffffe0',x,-14,16,12,6);
+  if(J.compte&&!J.fini){bat=Math.max(0,bat-dt*2.2);g.globalAlpha=.16+.1*bat;g.fillStyle='#d4235f';g.beginPath();g.roundRect(-9,-4,LARG+18,HAUT+13,[8,8,32,32]);g.fill();g.globalAlpha=1;const h=Math.round(150+(doux?0:60*bat));g.font=`${h}px Shrikhand,Georgia,serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=16;g.strokeStyle='#7a0f3c';g.strokeText(J.compte,LARG/2,HAUT*.42+h*.35);g.fillStyle='#ffcb3d';g.fillText(J.compte,LARG/2,HAUT*.42+h*.35);g.font='26px Shrikhand,Georgia,serif';g.lineWidth=7;g.strokeText('Ça déborde !',LARG/2,HAUT*.42+100);g.fillStyle='#fff';g.fillText('Ça déborde !',LARG/2,HAUT*.42+100)}
+  g.textAlign='center';fx=fx.filter(f=>(f.u=(f.u||0)+dt)<f.d);for(const f of fx){const k=f.u/f.d;if(f.k=='pt'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=420*dt;g.globalAlpha=1-k;g.fillStyle=f.c;g.beginPath();g.arc(f.x,f.y,5*(1-k)+1,0,7);g.fill()}else{g.globalAlpha=Math.min(1,3-3*k);g.font=`${f.h}px Shrikhand,Georgia,serif`;const l=g.measureText(f.s).width/2+8,x=Math.max(l,Math.min(LARG-l,f.x));g.lineWidth=7;g.lineJoin='round';g.strokeStyle='#7a0f3c';g.strokeText(f.s,x,f.y-30*k);g.fillStyle=f.c;g.fillText(f.s,x,f.y-30*k)}g.globalAlpha=1}}
+
+Musique.pret({duree:132.45098,son:()=>G.son});
+const boot=d=>{try{const x=d?.sets?d:JSON.parse(localStorage.getItem(CLE)||'null');if(x?.sets)G={...G,...x}}catch{}
+  if(G.partie){try{J=bocal(G.partie.j.graine,G.partie.j.jour,G.partie)}catch{J=null}}if(!J)J=bocal('ducasse');vu(J.cur);vu(J.suiv);taille();dessine();menu();requestAnimationFrame(image)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>{sauver();return G});hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script src="vers-les-jeux.js"></script></body></html>
