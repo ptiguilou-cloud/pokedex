@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Remplis tes wagons, cherche le combo parfait et paie le péage de chaque gare. Un arrêt de plus, ou tu descends ?">
+<link rel="canonical" href="https://ptiguilou-cloud.github.io/pokedex/le-tortillard/">
+<link rel="icon" type="image/png" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Les jeux des Nutons"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Le Tortillard"><meta property="og:description" content="Remplis tes wagons, cherche le combo parfait et paie le péage de chaque gare. Un arrêt de plus, ou tu descends ?"><meta property="og:url" content="https://ptiguilou-cloud.github.io/pokedex/le-tortillard/">
+<meta property="og:image" content="https://ptiguilou-cloud.github.io/pokedex/le-tortillard/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#7a2430">
+<title>Le Tortillard</title>
+<style>
+@font-face{font-family:'Bowlby One';font-weight:400;font-display:swap;src:url(polices/bowlby-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito Sans';font-weight:500;font-display:swap;src:url(polices/nunito-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito Sans';font-weight:700;font-display:swap;src:url(polices/nunito-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito Sans';font-weight:900;font-display:swap;src:url(polices/nunito-sans-latin-900-normal.woff2) format('woff2')}
+</style>
+<style>
+/* Affiche de chemin de fer : prune (nuit de terril), brique, jaune de ducasse */
+:root{color-scheme:light;--prune:#35152f;--prune2:#4c2243;--brique:#c8402f;--jaune:#ffc93c;--papier:#fff6e2;--encre:#2b1226;--ciel:#f9c74f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--prune);color:var(--papier);font:500 16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.gros{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
+p{margin:0}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.large{max-width:1120px;margin:auto;padding-inline:max(16px,2vw)}
+.bt{min-height:44px;padding:8px 18px;border-radius:12px;background:var(--prune2);font-weight:900}
+.bt:hover{background:#633057}.bt:disabled{opacity:.45;cursor:default}
+.go{background:var(--brique);color:#fff;font:400 19px/1.1 "Bowlby One",Impact,sans-serif;padding:12px 24px;box-shadow:0 5px 0 #7d2318}
+.go:hover{background:#d94c39}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #7d2318}
+.or{background:var(--jaune);color:var(--encre)}.or:hover{background:#ffd866}
+.nu{aspect-ratio:1;background:url(nutons.webp) 0 0/800% 800% no-repeat;transform:scaleX(-1);display:block;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{display:flex;align-items:center;gap:8px;padding-block:10px}
+header h1{font-size:clamp(17px,2.6vw,25px);flex:1}
+header .bt{padding:8px 13px;font-size:14px}
+.ligne{display:grid;grid-template-columns:repeat(8,1fr);padding-block:2px 10px;font-size:13px;font-weight:700;text-align:center;color:#d9bfd0}
+.ligne i{display:block;height:14px;position:relative;margin-bottom:3px}
+.ligne i::before{content:"";position:absolute;inset:5px 0;background:#6d3c60}
+.ligne i::after{content:"";position:absolute;left:50%;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#6d3c60}
+.ligne .ok i::before,.ligne .ok i::after{background:var(--jaune)}.ligne .ici{color:#fff}
+.ligne .ici i::after{background:var(--brique);box-shadow:0 0 0 3px #fff}
+@media(max-width:640px){.ligne span:not(.ici) b{display:none}.ligne b{white-space:nowrap;margin-inline:-30px;display:inline-block}.ligne span:first-child b{margin-inline:0 -30px}.ligne span:last-child b{margin-inline:-30px 0}}
+</style>
+<header class="large"><h1>Le Tortillard des Nutons</h1>
+<button class="bt" data-a="son" id="son"></button><button class="bt" data-a="menu" id="menu">Menu</button></header>
+<div class="large"><div class="ligne" id="ligne"></div></div>
+
+<style>
+#scene{position:relative;overflow:hidden;background:var(--ciel);color:var(--encre);transition:background 1.2s}
+.couche{position:absolute;bottom:0;left:0;height:100%;width:3600px;display:flex;align-items:flex-end;transform:translateX(-1200px);pointer-events:none}
+.couche svg{width:1200px;height:300px;flex:none;display:block}
+@keyframes file{to{transform:translateX(0)}}
+.roule .c1{animation:file 26s linear infinite}.roule .c2{animation:file 11s linear infinite}.roule .c3{animation:file 4s linear infinite}
+.compte{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;padding-top:14px}
+.plaque{background:var(--papier);border-radius:12px;padding:7px 14px 8px;box-shadow:0 4px 0 #2b122633}
+.plaque small{display:block;font-size:13px;font-weight:700}.plaque .gros{font-size:clamp(22px,4vw,32px)}
+.peage{flex:1 1 200px;max-width:360px}.jauge{height:9px;border-radius:5px;background:#e8d5b5;overflow:hidden;position:relative;margin-top:4px}
+.jauge i{position:absolute;inset:0 auto 0 0;background:var(--jaune)}.jauge i+i{background:#1f8a5b}
+.meteo{position:relative;margin-top:10px;font-size:14px;font-weight:700;min-height:20px}
+.meteo span{background:var(--encre);color:#fff;border-radius:8px;padding:4px 10px;display:inline-block}
+.recette{position:relative;text-align:center;font-size:clamp(34px,7vw,56px);height:1.25em;color:#fff;-webkit-text-stroke:7px var(--encre);paint-order:stroke fill;opacity:0}
+.recette.on{opacity:1}
+#train{position:relative;display:grid;grid-template-columns:repeat(9,1fr);max-width:1180px;margin:auto;padding:26px max(8px,1vw) 14px}
+.v{position:relative;padding:0 0 9px;display:block;width:100%}
+.v::after{content:"";position:absolute;inset:auto 0 0;height:9px;background:repeating-linear-gradient(90deg,#6b4630 0 9px,#0000 9px 18px) 0 5px/100% 4px no-repeat,linear-gradient(#cfc4c9 0 4px,#0000 4px)}
+.v svg{display:block;width:100%;overflow:visible}
+.v .nu{position:absolute;left:19%;width:62%;top:7%}
+.v .no{position:absolute;left:0;right:0;bottom:21%;text-align:center;font-weight:900;font-size:clamp(13px,1.5vw,16px);color:#fff;line-height:1}
+.v.cible svg .caisse{animation:cible .8s ease-in-out infinite alternate}@keyframes cible{to{stroke:#fff;stroke-width:5}}
+.v.cible svg .caisse{stroke:var(--jaune);stroke-width:5}
+.v.pris svg .caisse{stroke:#fff;stroke-width:6}
+.roule .v>svg,.roule .v .nu{animation:cahot .28s ease-in-out infinite alternate}.roule .v:nth-child(2n)>svg{animation-delay:.12s}
+@keyframes cahot{from{translate:0 0}to{translate:0 -2px}}
+.v.bond .nu{animation:bond .3s!important}@keyframes bond{40%{translate:0 -16%;scale:1.14}}
+.pop{position:absolute;left:50%;top:-6%;translate:-50% 0;z-index:3;border-radius:9px;padding:2px 8px;font-weight:900;font-size:16px;white-space:nowrap;background:var(--encre);color:#fff;animation:pop .8s ease-out forwards;pointer-events:none}
+.pop.paie{background:var(--jaune);color:var(--encre);font-size:19px}.pop.moins{background:var(--brique)}
+@keyframes pop{0%{transform:translateY(16px) scale(.6);opacity:0}25%{transform:translateY(0) scale(1.1);opacity:1}75%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+.fumee{position:absolute;left:22%;top:-2%;width:26%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:0}
+.roule .fumee{animation:fumee 1.3s linear infinite}.roule .fumee+.fumee{animation-delay:.45s}.roule .fumee+.fumee+.fumee{animation-delay:.9s}
+@keyframes fumee{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:translate(190%,-190%) scale(1.7)}}
+@media(max-width:640px){#train{grid-template-columns:repeat(5,1fr);row-gap:32px}.pop{font-size:14px}.pop.paie{font-size:16px}}
+</style>
+<main>
+<section id="scene" aria-label="Le train">
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="t1" viewBox="0 0 1200 300"><path d="M0 230 L130 120Q150 106 172 122L300 226 360 196 470 92Q490 78 512 94L650 214 800 170 900 118Q918 108 938 120L1090 220 1200 230V300H0Z" fill="#a1516b"/><path d="M150 112Q160 110 172 122L300 226H214ZM490 84Q502 86 512 94L650 214H560ZM918 113Q928 114 938 120L1090 220H1000Z" fill="#86405d"/></symbol>
+<symbol id="t2" viewBox="0 0 1200 300"><g fill="#6c2f52">
+<path d="M0 262H1200V300H0Z"/>
+<path d="M176 262V96H184V70L196 28 208 70V96H216V262Z"/><path d="M170 92H222V104H170Z"/><circle cx="196" cy="122" r="11" fill="#ffd76a"/><path d="M196 12l3 16h-6z"/>
+<path d="M60 262V206L85 184 110 206 135 184 160 206V262ZM232 262V200L254 178 276 200 298 178 320 200 342 178 364 200V262Z"/>
+<path d="M610 262L620 176Q640 152 660 176L670 262Z"/><g stroke="#6c2f52" stroke-width="7"><path d="M640 178L584 122M640 178L696 122M640 178L584 234M640 178L696 234"/></g>
+<path d="M846 262V150H852L866 122H902L916 150H922V262H910L884 176 858 262Z"/><circle cx="884" cy="118" r="19"/><circle cx="884" cy="118" r="11" fill="#a1516b"/>
+<path d="M960 262V214L985 194 1010 214 1035 194 1060 214 1085 194 1110 214V262Z"/><path d="M1130 262V130H1146V262Z"/></g>
+<g fill="#ffd76a"><path d="M78 222h12v14H78zM128 222h12v14h-12zM248 218h12v14h-12zM292 218h12v14h-12zM336 218h12v14h-12zM978 230h12v14h-12zM1080 230h12v14h-12zM634 200h12v16h-12z"/></g></symbol>
+<symbol id="t3" viewBox="0 0 1200 300"><path d="M0 270Q150 250 300 268T600 266T900 268T1200 270V300H0Z" fill="#4a1f3f"/><g fill="#4a1f3f"><path d="M90 272V214H97V272Z"/><circle cx="93" cy="208" r="24"/><circle cx="76" cy="222" r="15"/><circle cx="111" cy="221" r="16"/><path d="M730 272V224H737V272Z"/><circle cx="733" cy="214" r="21"/><circle cx="750" cy="226" r="14"/><path d="M470 272V190H475V272ZM456 200H489V204H456ZM1050 272V190H1055V272ZM1036 200H1069V204H1036Z"/></g></symbol>
+</defs></svg>
+<div class="couche c1"><svg><use href="#t1"/></svg><svg><use href="#t1"/></svg><svg><use href="#t1"/></svg></div>
+<div class="couche c2"><svg><use href="#t2"/></svg><svg><use href="#t2"/></svg><svg><use href="#t2"/></svg></div>
+<div class="couche c3"><svg><use href="#t3"/></svg><svg><use href="#t3"/></svg><svg><use href="#t3"/></svg></div>
+<div class="large"><div class="compte" id="compte"></div><div class="meteo" id="meteo"></div></div>
+<div class="recette gros" id="recette" aria-live="polite"></div>
+<div id="train"></div>
+</section>
+
+<style>
+#fiche{background:var(--prune2)}#fiche>div{display:flex;align-items:center;gap:12px;min-height:64px;padding-block:9px;flex-wrap:wrap}
+#fiche .nu{width:46px}#fiche p{flex:1 1 200px}#fiche .bt{background:var(--prune)}
+#panneau{padding-block:18px 8px}
+.quai{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.carte .sai{margin:3px 0 1px}.carte{background:var(--papier);color:var(--encre);border-radius:16px;padding:12px 14px 14px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;align-content:start;box-shadow:0 5px 0 #1d0a19}
+.carte .nu{width:86px;grid-row:span 3}.carte h3{font-size:18px}.carte p{grid-column:1/-1;margin-top:6px;font-size:16px}
+.carte:not(:disabled):hover{transform:translateY(-3px)}.carte.pris{outline:4px solid var(--jaune)}
+.carte.r1{background:#cfe9f2}.carte.r2{background:var(--jaune)}.carte:disabled{opacity:.5;cursor:default}
+.dom{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:14px;font-weight:700}.dom span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:5px}
+.sic,.liste .sic{width:1.15em;height:1.15em;flex:none;margin:0}.liste .sai{font-size:13px;margin-right:6px}.sai{display:inline-flex;align-items:center;gap:5px;background:var(--c);color:#fff;border-radius:99px;padding:1px 10px 1px 6px;font-size:14px;font-weight:900;justify-self:start;vertical-align:middle;line-height:1.4}
+.v .ss{position:absolute;left:50%;top:-1%;translate:-50% 0;width:26%;max-width:30px;aspect-ratio:1;border-radius:50%;background:#fff;color:var(--c);display:grid;place-items:center;box-shadow:0 0 0 2px var(--encre)}.v .ss .sic{width:74%;height:74%}
+.v .at{position:absolute;left:0;right:0;top:-24px;height:20px;background:var(--c);color:#fff;font-size:clamp(12px,1.300vw,15px);font-weight:900;line-height:20px;text-align:left}.v .at.d{border-radius:10px 0 0 10px;left:4px;z-index:2;padding-left:7px}.v .at.f{border-radius:0 10px 10px 0;right:4px}.v .at.d.f{border-radius:10px}.v .at b{white-space:nowrap;position:relative;z-index:2;pointer-events:none}
+.mains{display:flex;flex-wrap:wrap;gap:5px 8px;font-size:14px;font-weight:700}.mains span{background:var(--prune);border-radius:8px;padding:3px 9px}.mains b{color:var(--jaune)}
+.base{font-size:14px;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}.actions .go,.actions .seul{margin-left:auto}
+@media(max-width:640px){.quai{gap:10px}.carte{grid-template-columns:78px 1fr;padding:9px 12px;gap:0 12px}.carte .nu{width:78px;grid-row:span 4;align-self:center}.carte p{grid-column:2;margin-top:2px;font-size:15px;line-height:1.3}.actions .go{width:100%;order:-1}.actions .seul{margin:0}}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-block:14px}
+.choix>div{border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.stop{background:var(--jaune);color:var(--encre)}.stop .gros{font-size:38px}.encore{background:var(--prune2)}.encore .gros{font-size:24px}
+.choix .bt{margin-top:auto}.stop .bt{background:var(--encre);color:#fff}
+.etal{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:10px}
+.art{background:var(--papier);color:var(--encre);border-radius:14px;padding:12px;display:grid;grid-template-columns:44px 1fr;gap:4px 10px;align-items:center;text-align:left}
+.art svg{width:44px;height:44px}.art p{grid-column:1/-1;font-size:15px}.art b.prix{grid-column:1/-1;color:#a32c1d}.art:disabled{opacity:.5;cursor:default}
+.bord{padding-block:16px 40px}.bord h2,#panneau h2{font-size:20px;margin-bottom:10px}
+.liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:4px 22px}
+.liste div{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:15px;line-height:1.3}.liste .nu{width:44px}.liste svg{width:36px;height:36px;flex:none;margin:0 4px}
+.fin{text-align:center;padding-block:10px}.fin .gros{font-size:clamp(28px,6vw,48px)}.fin .score{color:var(--jaune);font-size:clamp(44px,11vw,84px)}.fin p{max-width:52ch;margin:8px auto}.fin .actions{justify-content:center}.fin .actions .go{margin:0}
+</style>
+<section id="fiche"><div class="large" id="fichein" aria-live="polite"></div></section>
+<section class="large" id="panneau"></section>
+<section class="large bord" id="bord"></section>
+</main>
+
+<style>
+dialog{border:0;border-radius:20px;padding:22px;background:var(--papier);color:var(--encre);width:min(760px,calc(100vw - 24px));max-height:88vh;overflow:auto}
+dialog::backdrop{background:#1d0a19cc}dialog h2{font-size:26px;margin-bottom:12px}dialog h3{font-size:18px;margin:20px 0 8px}
+dialog .bt{background:var(--encre);color:#fff}dialog .bt.go{background:var(--brique)}dialog .bt.or{background:var(--jaune);color:var(--encre)}
+.rang{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.locos{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.loco{background:#f0dfbd;border-radius:14px;padding:12px;text-align:left;display:block}.loco.pris{outline:4px solid var(--brique)}.loco:disabled{opacity:.55}
+.loco svg{width:70px;display:block}
+input{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--encre);border-radius:12px;padding:6px 12px;background:#fff;color:var(--encre);width:190px}
+.carnet{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;text-align:center;font-size:13px;font-weight:700}.carnet .nu{width:62px;margin:auto}.carnet .inc .nu{filter:brightness(0);opacity:.22}
+dialog ol{padding-left:22px;margin:0}dialog li{margin-bottom:7px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+
+<script src="musique.js"></script><script src="moteur.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>Math.round(n).toLocaleString('fr-FR');
+const CLE='ptit-train-v1',CIELS=['#f9c74f','#f9b04a','#f79a62','#8fd0c8','#6fbcd6','#f2a65a','#ee8a7c','#7a74b8'];
+let G={S:null,coffre:0,record:0,voyages:0,vus:[],jours:{},son:true,vite:false,loco:'grisette'};
+let sel=null,annule=[],occupe=false,saute=false;
+const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(G))}catch{}};
+const nu=(n)=>{const x=FICHES[n].x;return`<i class="nu" style="background-position:${x%8/7*100}% ${Math.floor(x/8)/7*100}%"></i>`};
+const SIC={P:'<g fill="currentColor"><circle cx="12" cy="5.500" r="4.200"/><circle cx="18" cy="10" r="4.200"/><circle cx="15.700" cy="17" r="4.200"/><circle cx="8.300" cy="17" r="4.200"/><circle cx="6" cy="10" r="4.200"/></g><circle cx="12" cy="12" r="3.400" fill="#ffe08a"/>',E:'<circle cx="12" cy="12" r="5.500" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.200 4.200l2.900 2.900M16.900 16.900l2.900 2.900M19.800 4.200l-2.900 2.900M7.100 16.900l-2.900 2.900" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/>',A:'<path d="M20 3Q22 18 10 19L5 23 3.500 21.500 7 17Q3 5 20 3Z" fill="currentColor"/><path d="M7 17L15 8" stroke="#fff8" stroke-width="1.800"/>',H:'<path d="M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3M3 11l4-1-1-4M21 13l-4 1 1 4M21 11l-4-1 1-4M3 13l4 1-1 4" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>','*':'<path d="M12 1.500l3 7 7.500.600-5.700 5 1.800 7.400L12 17.500l-6.600 4 1.800-7.400-5.700-5L9 8.500z" fill="currentColor"/>'};
+const sic=k=>`<svg class="sic" viewBox="0 0 24 24" aria-hidden="true">${SIC[k]}</svg>`,cs=k=>k=='*'?'#7a3f8f':SAIS[k][1];
+const doms=n=>{const k=saison(n);return`<span class="sai" style="--c:${cs(k)}">${sic(k)}${k=='*'?'Joker, 4 saisons':SAIS[k][0]}</span>`};
+const fx=v=>'×'+String(Math.round(v*10)/10).replace('.',',');
+const de=i=>(/^[AH]/.test(GARES[i])?'d’':'de ')+GARES[i];
+const RAR=['','Rare','Légende'];
+const jourKey=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* --- dessins --- */
+const roues=x=>x.map(a=>`<circle cx="${a}" cy="100" r="11" fill="#2b1226"/><circle cx="${a}" cy="100" r="5" fill="#cfc4c9"/>`).join('');
+const wagonSvg=(i,vide,q)=>`<svg viewBox="0 0 100 111" aria-hidden="true"><path d="M-4 90H104V95H-4Z" fill="#2b1226"/><path class="caisse" d="M5 18Q5 14 9 14H91Q95 14 95 18V92H5Z" fill="${q||'#8a6a80'}"/><path d="M5 76H95V92H5Z" fill="#0003"/><path d="M0 16Q2 5 14 5H86Q98 5 100 16Z" fill="#2b1226"/><rect x="11" y="20" width="78" height="54" rx="7" fill="${vide?'#5a2f4e':'#fff3d6'}"/>${vide?'<path d="M11 58H89V67Q89 74 82 74H18Q11 74 11 67Z" fill="#47223d"/>':'<path d="M11 60H89V67Q89 74 82 74H18Q11 74 11 67Z" fill="#ecd3a0"/>'}${roues([24,76])}</svg>`;
+const locoSvg=k=>`<svg viewBox="0 0 100 111" aria-hidden="true"><path d="M62 92V24H56V15H104V24H98V92Z" fill="${k}"/><path d="M84 15H104V24H98V92H86Z" fill="#0002"/><rect x="69" y="32" width="22" height="24" rx="4" fill="#fff3d6"/><path d="M12 48H64V92H12Q4 92 4 70T12 48Z" fill="${k}"/><path d="M5 76H64V92H12Q7 90 5 76Z" fill="#0003"/><path d="M20 48L15 20H39L34 48Z" fill="#2b1226"/><path d="M12 14H42V22H12Z" fill="#ffc93c"/><path d="M44 48Q44 36 52 36T60 48Z" fill="#ffc93c"/><circle cx="9" cy="62" r="7" fill="#fff3d6"/><path d="M-3 104L8 88H100V95H16L10 104Z" fill="#c8402f"/>${roues([26,52,82])}</svg>`;
+const ic=s=>`<svg viewBox="0 0 40 40" aria-hidden="true">${s}</svg>`;
+const ICO={
+frites:ic('<path d="M11 4h4v18h-4zM17 2h4v20h-4zM23 5h4v18h-4zM28 8l4 1-4 16-4-1zM6 9l4-1 4 15-4 1z" fill="#f2b705"/><path d="M6 17H34L26 38H14Z" fill="#c8402f"/><path d="M6 17H34L32 22H8Z" fill="#a32c1d"/>'),
+hareng:ic('<path d="M3 20Q14 8 28 18L37 11V29L28 22Q14 32 3 20Z" fill="#b8863b"/><path d="M3 20Q14 32 28 22L26 20Z" fill="#e0b96a"/><circle cx="10" cy="19" r="2" fill="#2b1226"/>'),
+chicons:ic('<path d="M10 36Q2 18 13 3Q22 18 16 36Z" fill="#fff"/><path d="M13 3Q19 12 19 20L11 14Z" fill="#d8dc5a"/><path d="M22 36Q18 16 29 4Q38 20 31 36Z" fill="#f4f2e0"/><path d="M29 4Q36 13 35 21L25 15Z" fill="#c6cf4a"/><path d="M8 28H33V32H8Z" fill="#c8402f"/>'),
+betises:ic('<path d="M10 13H30V27H10ZM10 20L2 12V28ZM30 20L38 12V28Z" fill="#eafaf2"/><path d="M17 13H23V27H17Z" fill="#f2b705"/><path d="M10 13H30V27H10Z" fill="none" stroke="#3aa37c" stroke-width="2"/>'),
+maroilles:ic('<path d="M4 16L22 7L37 14V28L20 35L4 28Z" fill="#e2852e"/><path d="M4 16L22 7L37 14L20 22Z" fill="#f4a94e"/><path d="M20 22V35L4 28V16Z" fill="#fbe3a4"/>'),
+bistouille:ic('<path d="M6 14H28V26Q28 34 17 34T6 26Z" fill="#fff"/><path d="M28 17Q36 17 35 23T27 27" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="17" cy="14" rx="11" ry="4" fill="#5b3020"/><path d="M13 9q-3-3 0-6M20 9q-3-3 0-6" stroke="#b99" stroke-width="2" fill="none"/>'),
+pave:ic('<path d="M5 14L20 6L35 14V28L20 36L5 28Z" fill="#8d8a93"/><path d="M5 14L20 6L35 14L20 22Z" fill="#b9b6bf"/><path d="M20 22L35 14V28L20 36Z" fill="#6d6a74"/>'),
+moules:ic('<path d="M8 34Q2 14 20 5Q24 20 8 34Z" fill="#2f3358"/><path d="M10 34Q20 26 21 7Q38 16 30 30Q22 38 10 34Z" fill="#454b7d"/><path d="M14 31Q22 25 23 15Q31 20 26 28Q21 33 14 31Z" fill="#f2a03d"/>'),
+cloche:ic('<path d="M20 4Q30 6 30 18Q30 26 35 30H5Q10 26 10 18Q10 6 20 4Z" fill="#e0a21b"/><path d="M20 4Q30 6 30 18Q30 26 35 30H24Q27 14 20 4Z" fill="#b97d0e"/><circle cx="20" cy="34" r="4" fill="#7a4f08"/>'),
+cougnou:ic('<ellipse cx="20" cy="22" rx="17" ry="11" fill="#c97a35"/><circle cx="7" cy="19" r="6" fill="#d98d45"/><circle cx="33" cy="19" r="6" fill="#d98d45"/><ellipse cx="20" cy="20" rx="12" ry="7" fill="#e6a35c"/><circle cx="20" cy="20" r="5" fill="#fff3d6"/><circle cx="20" cy="20" r="2.500" fill="#c8402f"/>'),
+chuques:ic('<path d="M8 18Q20 8 32 18Q32 30 20 38Q8 30 8 18Z" fill="#f4ead8"/><path d="M13 24h14M15 30h10" stroke="#cdbb98" stroke-width="2"/><path d="M20 15Q8 12 10 2Q18 3 20 15Q22 1 31 3Q31 12 20 15Z" fill="#3f9150"/>'),
+jeu:ic('<rect x="5" y="8" width="17" height="25" rx="3" transform="rotate(-12 13 20)" fill="#fff" stroke="#2b1226" stroke-width="1.500"/><rect x="17" y="8" width="17" height="25" rx="3" transform="rotate(10 25 20)" fill="#fff" stroke="#2b1226" stroke-width="1.500"/><circle cx="12" cy="20" r="4" fill="#3f9150"/><circle cx="26" cy="20" r="4" fill="#c8402f"/>'),
+chapeau:ic('<path d="M8 26Q8 8 20 8T32 26Z" fill="#c9a227"/><path d="M3 26H37V31H3Z" fill="#8a6a10"/><path d="M20 9Q24 -2 34 4Q30 6 31 11Q25 8 20 9Z" fill="#c8402f"/>')};
+
+/* --- sons --- */
+let AC;const ton=(f,d,forme='triangle',vol=.08,gl=0,t0=0,vib=0)=>{if(!G.son)return;try{AC??=new(window.AudioContext||webkitAudioContext);AC.resume();const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=forme;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*(1+gl)),t+d);if(vib){const l=AC.createOscillator(),a=AC.createGain();l.frequency.value=vib;a.gain.value=f*.04;l.connect(a).connect(o.frequency);l.start(t);l.stop(t+d)}g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch{}};
+const cri=n=>{const[f,forme,d,gl,v,k]=FICHES[n].cri,m=Math.max(1,k|0),p=Math.min(.7,d)/m;for(let i=0;i<m;i++)ton(f*(1+i*.12),p,forme,forme=='sine'||forme=='triangle'?.09:.035,Math.max(-.7,gl),i*p,v)};
+const sifflet=()=>{[784,988].forEach(f=>{ton(f,.28,'sine',.06);ton(f,.6,'sine',.07,0,.34)})};
+
+/* --- partie --- */
+function lancer(billet,jour){G.S=nouveau(billet,jour?'grisette':G.loco,jour);sel=null;annule=[];voir();sauver();$('dlg').close();dessine()}
+const auHasard=()=>lancer('ch'+Math.random().toString(36).slice(2,7),false);
+const voir=()=>{for(const n of G.S.vus)if(!G.vus.includes(n))G.vus.push(n)};
+const memo=()=>annule.push(JSON.stringify(G.S));
+function fin(){const S=G.S;if(S.compte)return;S.compte=true;G.voyages++;G.coffre+=S.banque;S.record=S.banque>G.record;G.record=Math.max(G.record,S.banque);
+  if(S.jour){const k=S.billet;G.jours[k]=Math.max(G.jours[k]||0,S.banque)}}
+
+const attends=ms=>saute?0:new Promise(r=>setTimeout(r,ms/(G.vite?2.6:1)));
+function pop(j,t,cl=''){const v=$('w'+j);if(!v||saute)return;const p=document.createElement('span');p.className='pop '+cl;p.textContent=t;v.append(p);setTimeout(()=>p.remove(),800)}
+function bond(j){const v=$('w'+j);if(!v||saute)return;v.classList.remove('bond');void v.offsetWidth;v.classList.add('bond')}
+async function depart(){
+  const S=G.S;occupe=true;saute=false;sel=null;annule=[];const avant=JSON.parse(JSON.stringify(S)),r=partir(S);voir();if(['rate','gagne'].includes(S.phase))fin();sauver();
+  dessine(avant);$('scene').classList.add('roule');sifflet();$('scene').scrollIntoView({block:'nearest',behavior:'smooth'});
+  const R=$('recette');let som=0;const aff=()=>{R.textContent=nf(som)};aff();R.classList.add('on');await attends(750);
+  let k=0,pas=0;const ev=r.ev;
+  while(k<ev.length){const e=ev[k];
+    if(e.k=='aide'){const s=e.i;bond(s);while(k<ev.length&&ev[k].k=='aide'&&ev[k].i==s){const a=ev[k++];pop(a.j,a.t,/−|^×0/.test(a.t)?'moins':'')}ton(420+s*20,.09,'triangle',.05);await attends(330);continue}
+    if(e.k=='att'){for(const j of e.a.w)bond(j);pop(e.a.w[e.a.w.length>>1],e.a.n+' '+fx(e.a.v),'paie');[0,4,7].forEach((h,q)=>ton(440*Math.pow(1.06,h),.16,'triangle',.06,0,q*.06));await attends(430);k++;continue}
+    if(e.k=='paie'){if(e.t!='zzz')bond(e.j);pop(e.j,e.t,'paie');som+=e.v;aff();if(e.v)ton(520*Math.pow(1.06,Math.min(24,pas++)),.13,'triangle',.08);await attends(230)}
+    else if(e.k=='fin'){if(e.v>0)bond(e.i);pop(e.j,e.t,e.v<0?'moins':'paie');som+=e.v;aff();if(e.v>0)ton(520*Math.pow(1.06,Math.min(26,pas++)),.18,'triangle',.09);await attends(e.v<0?200:380)}
+    else if(e.k=='total'){R.textContent='×'+String(Math.round(e.m*100)/100).replace('.',',');ton(880,.3,'triangle',.1,.5);await attends(620);som+=e.v;aff();await attends(350)}
+    else if(e.k=='sort'){pop(e.j,e.mange?'avalé !':'pouf !','moins');ton(190,.3,'sawtooth',.04,-.6);await attends(420);$('w'+e.j)?.querySelector('.nu')?.remove()}
+    k++}
+  if(r.bonus){som+=r.bonus;aff();pop(0,'+'+r.bonus+' quai laissé');await attends(300)}
+  await attends(800);
+  if(r.rate){R.textContent='Péage raté';ton(300,.6,'sawtooth',.05,-.6);await attends(1200)}
+  else if(r.peage){R.textContent='Péage payé !';[523,659,784,1047].forEach((f,i)=>ton(f,.25,'triangle',.08,0,i*.11));await attends(1000)}
+  R.classList.remove('on');$('scene').classList.remove('roule');occupe=false;saute=false;dessine();
+  if(S.phase!='quai')$('panneau').scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+function poser(q,w){const S=G.S;if(S.pris||occupe||S.phase!='quai')return;memo();monter(S,q,w);cri(q);sel=null}
+function touche(w){const S=G.S;if(occupe||!['quai','halte'].includes(S.phase))return;
+  if(sel?.q!=null)return poser(sel.q,w);
+  if(sel?.w!=null){if(sel.w!=w){memo();[S.train[sel.w],S.train[w]]=[S.train[w],S.train[sel.w]];ton(330,.1)}sel=null}
+  else if(S.train[w]){sel={w};cri(S.train[w].n)}}
+
+const ACT={
+ q:v=>{sel=sel?.q==v?null:{q:+v};if(sel)cri(+v)},
+ w:v=>touche(+v),
+ go:()=>depart(),
+ passe:()=>{},
+ annuler:()=>{if(annule.length)G.S=JSON.parse(annule.pop());sel=null},
+ tirer:()=>{const S=G.S,p=prixQuai(S);if(S.bourse<p||S.pris)return;S.bourse-=p;S.tires++;quai(S);voir();annule=[];sel=null;ton(600,.12)},
+ desc:()=>{const S=G.S;if(sel?.w==null)return;memo();S.bourse+=descente(S);S.train[sel.w]=null;sel=null;ton(260,.15)},
+ lache:()=>{sel=null},
+ wagon:()=>{const S=G.S,p=prixWagon(S);if(S.bourse<p||S.train.length>=MAXW)return;S.bourse-=p;S.achats++;S.train.push(null);ton(700,.2)},
+ art:v=>{const S=G.S,p=prixArt(S,v);if(S.bourse<p)return;S.bourse-=p;S.art.push(v);S.etal=S.etal.filter(a=>a!=v);ton(900,.25)},
+ rentrer:()=>{rentrer(G.S);fin();annule=[];[523,659,784].forEach((f,i)=>ton(f,.3,'triangle',.08,0,i*.12))},
+ continuer:()=>{continuer(G.S);voir();annule=[];sel=null;sifflet()},
+ neuf:()=>{auHasard();return 1},
+ jour:()=>{lancer(jourKey(),true);return 1},
+ rejouer:()=>{lancer(G.S.billet,G.S.jour);return 1},
+ billet:()=>{const v=$('billet').value.trim();if(v)lancer(v.slice(0,24),false);return 1},
+ loco:v=>{G.loco=v;sauver();menu();return 1},
+ son:()=>{G.son=!G.son;ton(660,.1)},
+ vite:()=>{G.vite=!G.vite},
+ menu:()=>{menu();return 1},carnet:()=>{carnet();return 1},regles:()=>{regles();return 1},ferme:()=>{$('dlg').close();return 1},
+ copier:async()=>{const S=G.S,t=`Le Tortillard des Nutons · ${S.jour?'Train du jour '+S.billet:'Billet '+S.billet}\n${S.phase=='rate'?'Resté en rade avant '+GARES[S.etape]:'Rentré '+de(S.etape)} · ${nf(S.banque)} liards · meilleur trajet ${nf(S.best)}`;let ok=true;try{await navigator.clipboard.writeText(t)}catch{ok=false}const b=document.querySelector('[data-a=copier]');if(b)b.textContent=ok?'Copié !':'Copie refusée ici';return 1}
+};
+document.addEventListener('click',e=>{
+  if(occupe&&e.target.closest('#scene')){saute=true;return}
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
+  if(occupe&&!['son','vite'].includes(a))return;
+  const stop=ACT[a](b.dataset.v);if(a=='copier'||stop===1||a=='go')return;sauver();if(!occupe)dessine();else boutons()});
+$('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))$('dlg').close()});
+/* glisser-déposer à la souris */
+let tire=null;
+document.addEventListener('dragstart',e=>{const b=e.target.closest?.('[data-a=q],[data-a=w]');if(!b||occupe)return;tire={k:b.dataset.a,v:+b.dataset.v};e.dataTransfer.setData('text/plain','nuton')});
+document.addEventListener('dragover',e=>{if(tire&&e.target.closest?.('[data-a=w]'))e.preventDefault()});
+document.addEventListener('drop',e=>{const w=e.target.closest?.('[data-a=w]');if(!tire||!w)return;e.preventDefault();sel=null;if(tire.k=='q')poser(tire.v,+w.dataset.v);else{sel={w:tire.v};touche(+w.dataset.v)}tire=null;sauver();dessine()});
+document.addEventListener('dragend',()=>tire=null);
+
+/* --- affichage --- */
+const mains=S=>{const p=S.art.includes('jeu')?.3:0;return`<div class="mains">${[2,3,4,5,'q'].map(k=>`<span>${ATT[k][0]} <b>${fx(ATT[k][1]+p)}</b></span>`).join('')}</div>`};
+function boutons(){$('son').textContent=G.son?'Son activé':'Son coupé';const v=document.querySelector('[data-a=vite]');if(v)v.textContent=G.vite?'Vitesse rapide':'Vitesse normale'}
+const texte=(p)=>NUTONS[p.n].t+(p.mem?` <b>Déjà +${p.mem}.</b>`:'')+(p.mem2?` <b>${nf(p.mem2)} dans le ventre.</b>`:'');
+function dessine(vue){
+  const S=vue||G.S,foc=document.activeElement?.dataset?.k,jeu=S.phase=='quai',prev=jeu?trajet(S,true):null,reste=nbTraj(S)-S.trajet;
+  document.documentElement.style.setProperty('--ciel',CIELS[S.etape]);
+  $('ligne').innerHTML=GARES.map((g,i)=>`<span class="${i<S.etape||S.phase=='gagne'||i==S.etape&&['halte','rentre'].includes(S.phase)?'ok':''} ${i==S.etape?'ici':''}"><i></i><b>${g}</b></span>`).join('');
+  const p=peage(S),pc=x=>Math.min(100,x/p*100);
+  $('compte').innerHTML=`<div class="plaque"><small>Bourse</small><span class="gros">${nf(S.bourse)}</span> liards</div>`+(jeu?`<div class="plaque peage"><small>Péage ${de(S.etape)}, dans ${reste} trajet${reste>1?'s':''}</small><span class="gros">${nf(p)}</span> liards<div class="jauge"><i style="width:${pc(S.bourse+prev.total)}%"></i><i style="width:${pc(S.bourse)}%"></i></div></div>`:'');
+  const m=METEO[S.meteo[S.etape]];$('meteo').innerHTML=jeu&&S.meteo[S.etape]!='calme'?`<span>${m.n} : ${m.t}</span>`:'';
+  const choisi=sel?.q!=null;
+  const A={};for(const a of attelages(S.train,S.art.includes('jeu')?.3:0))a.w.forEach((j,k)=>{A[j]={a,d:!k||a.w[k-1]!=j-1,f:k==a.w.length-1||a.w[k+1]!=j+1,l:!k}});const bande=i=>{const x=A[i];return x?`<span class="at ${x.d?'d':''} ${x.f?'f':''}" style="--c:${x.a.s=='q'?'#35152f':cs(x.a.s)}">${x.l?`<b>${x.a.n} ${fx(x.a.v)}</b>`:''}</span>`:''};
+  $('train').innerHTML=`<div class="v">${[1,2,3].map(()=>'<i class="fumee"></i>').join('')}${locoSvg(LOCOS[S.loco].k)}</div>`+S.train.map((w,i)=>`<button class="v ${choisi?'cible':''} ${sel?.w==i?'pris':''}" id="w${i}" data-a="w" data-v="${i}" data-k="w${i}" ${w?'draggable="true"':''} aria-label="Wagon ${i+1}, ${w?FICHES[w.n].nom+', '+(SAIS[saison(w.n)]?.[0]||'joker'):'vide'}">${wagonSvg(i,!w,w&&cs(saison(w.n)))}${w?nu(w.n)+`<span class="ss" style="--c:${cs(saison(w.n))}">${sic(saison(w.n))}</span>`:''}${bande(i)}<span class="no">${w&&prev&&!vue?'≈ '+nf(prev.g[i]):i+1}</span></button>`).join('');
+  let f;
+  if(vue)f='<p>En route ! Touche le train pour passer l’animation.</p>';
+  else if(sel?.w!=null){const w=S.train[sel.w];f=`${nu(w.n)}<p><b>${FICHES[w.n].nom}</b> · ${texte(w)}<br>Touche un autre wagon pour échanger.</p><button class="bt" data-a="desc">Faire descendre (+${descente(S)})</button><button class="bt" data-a="lache">Laisser</button>`}
+  else if(choisi)f=`${nu(sel.q)}<p><b>${FICHES[sel.q].nom}</b> attend son wagon. Touche celui de ton choix ; si la place est prise, l’occupant descend (+${descente(S)}).</p>`;
+  else if(jeu)f=S.pris?`<p>Recette prévue : <b>environ ${nf(prev.total)} liards</b>. Tu peux encore échanger les places, puis en voiture !</p>`+mains(S):`<p>Choisis un Nuton sur le quai, puis un wagon. Mets les mêmes saisons côte à côte :</p>`+mains(S);
+  else if(S.phase=='halte')f='<p>Halte. Tu peux réorganiser le train et faire tes achats avant de décider.</p>';
+  else f=`<p>${S.jour?'Train du jour':'Billet'} <b>${esc(S.billet)}</b> · meilleur trajet : ${nf(S.best)} liards</p>`;
+  $('fichein').innerHTML=f;
+  $('panneau').innerHTML=vue?panneauQuai(S,true):S.phase=='quai'?panneauQuai(S):S.phase=='halte'?panneauHalte(S):panneauFin(S);
+  const ab=S.train.map((w,i)=>[w,i]).filter(x=>x[0]);
+  $('bord').innerHTML=(ab.length?`<h2>À bord</h2><div class="liste">${ab.map(([w,i])=>`<div>${nu(w.n)}<span><b>${i+1}. ${FICHES[w.n].nom}</b> (${NUTONS[w.n].b}) ${doms(w.n)}${texte(w)}</span></div>`).join('')}</div>`:'')+(S.art.length?`<h2 style="margin-top:18px">Artefacts du Marché</h2><div class="liste">${S.art.map(a=>`<div>${ICO[a]}<span><b>${ARTEFACTS[a].n}</b><br>${ARTEFACTS[a].t}</span></div>`).join('')}</div>`:'');
+  boutons();if(foc)document.querySelector(`[data-k="${foc}"]`)?.focus({preventScroll:true})}
+function panneauQuai(S,gele){const pq=prixQuai(S);
+  return`<div class="quai">${S.quai.map(q=>{const N=NUTONS[q];return`<button class="carte r${N.r} ${sel?.q==q?'pris':''}" style="border-top:9px solid ${cs(saison(q))}" data-a="q" data-v="${q}" data-k="q${q}" draggable="true" ${gele||S.pris?'disabled':''}>${nu(q)}<h3>${FICHES[q].nom}</h3>${doms(q)}<span class="base">${N.b} liards${RAR[N.r]?' · '+RAR[N.r]:''}</span><p>${N.t}</p></button>`}).join('')}</div>
+  <div class="actions"><button class="bt" data-a="tirer" data-k="tirer" ${gele||S.pris||S.bourse<pq?'disabled':''}>Autre quai (${pq?pq+' liards':'gratuit'})</button>
+  <button class="bt" data-a="annuler" data-k="annuler" ${gele||!annule.length?'disabled':''}>Annuler</button><button class="bt" data-a="vite" data-k="vite"></button>
+  <button class="bt ${S.pris?'go':'seul'}" data-a="go" data-k="go" ${gele?'disabled':''}>${S.pris?'En voiture !':'Partir sans personne (+'+(5+5*S.etape)+')'}</button></div>`}
+function panneauHalte(S){const s=S.etape,m=METEO[S.meteo[s+1]],plein=S.train.length>=MAXW;
+  return`<h2>Péage payé à ${GARES[s]}. Stop ou encore ?</h2><div class="choix">
+  <div class="stop"><span>${nf(S.bourse)} liards en bourse × ${String(RETOUR[s]).replace('.',',')}</span><span class="gros">${nf(S.bourse*RETOUR[s])} au coffre</span><p>Tu descends ici et tu gardes tout.</p><button class="bt" data-a="rentrer" data-k="rentrer">Je rentre</button></div>
+  <div class="encore"><span class="gros">Prochain péage : ${nf(peage(S,s+1))}</span><p>Direction ${GARES[s+1]}. ${m.n} : ${m.t}</p><p>Le retour passera à ×${String(RETOUR[s+1]).replace('.',',')}. Si tu rates le péage, tu perds tout.</p><button class="bt go" data-a="continuer" data-k="continuer">Encore !</button></div></div>
+  <h2>Le Marché du Nord</h2><div class="etal"><button class="art" data-a="wagon" data-k="wagon" ${plein||S.bourse<prixWagon(S)?'disabled':''}>${wagonSvg(S.train.length,true)}<b>Un wagon de plus</b><p>${plein?'Le train est au maximum.':'Une place de plus, en queue de train.'}</p>${plein?'':`<b class="prix">${nf(prixWagon(S))} liards</b>`}</button>${S.etal.map(a=>`<button class="art" data-a="art" data-v="${a}" data-k="a${a}" ${S.bourse<prixArt(S,a)?'disabled':''}>${ICO[a]}<b>${ARTEFACTS[a].n}</b><p>${ARTEFACTS[a].t}</p><b class="prix">${nf(prixArt(S,a))} liards</b></button>`).join('')}</div>`}
+function panneauFin(S){const r=S.phase=='rate';
+  return`<div class="fin"><h2 class="gros">${r?'Le train reste en rade':S.phase=='gagne'?'Dunkerque ! La mer !':'Retour à la maison'}</h2>
+  <div class="gros score">${nf(S.banque)}</div><p>${r?`Il manquait ${nf(S.manque)} liards au péage ${de(S.etape)}. La recette est perdue, mais les Nutons rencontrés restent dans ton carnet.`:`liards au coffre${S.record?', ton nouveau record':''}. Le coffre contient ${nf(G.coffre)} liards.`}</p>
+  <div class="actions"><button class="bt go" data-a="neuf">Nouveau voyage</button><button class="bt" data-a="rejouer">Rejouer ce billet</button><button class="bt" data-a="copier">Copier mon résultat</button></div></div>`}
+
+/* --- fenêtres --- */
+const ouvre=h=>{const d=$('dlg');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0};
+function menu(){const j=jourKey(),fait=G.jours[j];ouvre(`<h2 id="dt">Menu</h2><div class="rang"><button class="bt go" data-a="neuf">Nouveau voyage</button><button class="bt or" data-a="jour">Train du jour${fait!=null?' (meilleur : '+nf(fait)+')':''}</button><button class="bt" data-a="regles">Règles</button><button class="bt" data-mus>${Musique.texte()}</button><button class="bt" data-a="carnet">Carnet (${G.vus.length} sur ${IDS.length})</button></div>
+  <p style="margin-top:10px">Un nouveau voyage remplace celui en cours. Le train du jour est le même pour tout le monde.</p>
+  <h3>Ta locomotive</h3><div class="locos">${Object.entries(LOCOS).map(([k,l])=>`<button class="loco ${G.loco==k?'pris':''}" data-a="loco" data-v="${k}" ${G.coffre<l.c?'disabled':''}>${locoSvg(l.k)}<b>${l.n}</b><br>${l.t}${G.coffre<l.c?`<br><b>À ${nf(l.c)} liards au coffre</b>`:''}</button>`).join('')}</div>
+  <h3>Rejouer un billet</h3><div class="rang"><input id="billet" maxlength="24" aria-label="Numéro de billet" placeholder="${esc(G.S.billet)}"><button class="bt" data-a="billet">Partir avec</button></div>
+  <h3>Ton coffre</h3><p>${nf(G.coffre)} liards en ${G.voyages} voyage${G.voyages>1?'s':''}, record : ${nf(G.record)}.</p><div class="rang" style="margin-top:16px"><button class="bt" data-a="ferme">Retour au train</button></div>`)}
+function carnet(){ouvre(`<h2 id="dt">Carnet de voyage : ${G.vus.length} sur ${IDS.length}</h2><div class="carnet">${IDS.map(n=>`<div class="${G.vus.includes(n)?'':'inc'}">${nu(n)}${G.vus.includes(n)?FICHES[n].nom:'?'}</div>`).join('')}</div><div class="rang" style="margin-top:16px"><button class="bt" data-a="menu">Menu</button><button class="bt" data-a="ferme">Retour au train</button></div>`)}
+function regles(){ouvre(`<h2 id="dt">Règles</h2><ol><li>À chaque trajet, installe <b>un Nuton du quai</b> dans un wagon. Tu peux échanger les places autant que tu veux.</li><li>« En voiture ! » : les Nutons s’aident d’abord entre eux, puis chaque wagon paie, <b>de la loco vers la queue</b>. Les voleurs et les gourmands passent en dernier. « Devant » veut dire côté loco.</li><li><b>Chaque Nuton a une saison</b>, comme une couleur aux cartes. Des wagons voisins de la même saison forment une <b>paire</b> (×1,2), un <b>brelan</b> (×1,4), un <b>carré</b> (×1,7) ou une <b>quinte</b> à partir de 5 (×2). Quatre saisons différentes à la suite : ×1,5. Chaque wagon garde le meilleur, et un wagon vide coupe la série.</li><li>Après 3 trajets, il faut payer le <b>péage</b> de la gare.</li><li>Ensuite, <b>stop ou encore</b> : rentrer avec ta bourse multipliée, ou continuer et risquer de tout perdre.</li><li>Huit gares, d’Arras à Dunkerque. Au bout, la bourse est multipliée par 6.</li></ol><p>Le chiffre « ≈ » sur un wagon annonce sa paie au prochain trajet.</p><h3>Les saisons des domaines</h3><p>${Object.keys(SAIS).map(k=>`<span class="sai" style="--c:${cs(k)}">${sic(k)}${SAIS[k][0]}</span> ${Object.keys(SDOM).filter(d=>SDOM[d]==k).map(d=>DOM[d][0]).join(', ')}`).join('<br>')}</p><p style="margin-top:8px">Quand un Nuton a deux domaines, c’est le premier qui donne sa saison.</p><div class="rang" style="margin-top:16px"><button class="bt" data-a="ferme">C’est parti</button></div>`)}
+
+Musique.pret({duree:112.09977,son:()=>G.son});
+const boot=d=>{try{const x=d?.S?d:JSON.parse(localStorage.getItem(CLE)||'null');if(x?.S)G={...G,...x}}catch{}
+  if(!G.S){G.S=nouveau('ducasse');voir()}dessine()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>G);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+<script src="vers-les-jeux.js"></script></body></html>
