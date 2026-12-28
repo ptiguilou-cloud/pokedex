@@ -463,7 +463,7 @@
 </header>
 
 <!-- ============ Bandeaux des jeux Nutons ============
-     Trois bandeaux à la fois, tirés au hasard parmi les 15, plus un bouton vers la page de tous les jeux.
+     Trois bandeaux à la fois, tirés au hasard parmi les 16, plus un bouton vers la page de tous les jeux.
      Les images sont dans le dossier « bandeaux/ ». Pour ajouter un jeu : copier une ligne <a>…</a>. -->
 <style>
   .jeux-nutons { max-width: 1080px; margin: 22px auto 0; padding: 0 16px; }
@@ -473,14 +473,22 @@
   .bandeaux-jeux { display: grid; gap: 5px; max-width: 700px; margin: 0 auto; }
   .bandeaux-jeux a { display: none; }
   .bandeaux-jeux a.on { display: block; animation: bandeau-arrive .45s both; }
+  /* Pastille « Nouveau » : le bandeau marqué class="neuf" reste toujours affiché en premier, jusqu'à la date data-jusqua */
+  .bandeaux-jeux a { position: relative; }
+  .bandeaux-jeux a.neuf::after { content: "Nouveau"; position: absolute; left: -6px; top: -8px; background: #ffcb05; color: #1c1530;
+    font: 900 11px/1 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .5px; padding: 4px 7px; border-radius: 7px;
+    box-shadow: 0 2px 0 rgba(0, 0, 0, .45); transform: rotate(-7deg); animation: neuf-pulse 1.8s ease-in-out infinite; }
+  @keyframes neuf-pulse { 50% { transform: rotate(-7deg) scale(1.12); } }
+  @media (prefers-reduced-motion: reduce) { .bandeaux-jeux a.neuf::after { animation: none; } }
   .bandeaux-jeux img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
   .bandeaux-jeux a:hover img { filter: brightness(1.15); }
   @keyframes bandeau-arrive { from { opacity: 0; transform: translateX(-14px); } }
   @media (prefers-reduced-motion: reduce) { .bandeaux-jeux a.on { animation: none; } }
 </style>
 <div class="jeux-nutons">
-<div class="jeux-tete"><b>Joue avec les Nutons</b><a class="bouton" href="jeux/">Voir les 15 jeux</a></div>
+<div class="jeux-tete"><b>Joue avec les Nutons</b><a class="bouton" href="jeux/">Voir les 16 jeux</a></div>
 <div class="bandeaux-jeux">
+  <a href="des-cotes-et-des-contes/" class="neuf" data-jusqua="2027-02-01"><img src="bandeaux/bandeau-des-cotes-et-des-contes@2x.png" alt="Jouer à Des cotes et des contes : cartes à collectionner" width="700" height="38" loading="lazy"></a>
   <a href="la-clique/"><img src="bandeaux/bandeau-la-clique@2x.png" alt="Jouer à La Clique : action et butin" width="700" height="38" loading="lazy"></a>
   <a href="le-tortillard/"><img src="bandeaux/bandeau-le-tortillard@2x.png" alt="Jouer à Le Tortillard : combos" width="700" height="38" loading="lazy"></a>
   <a href="la-grande-melee/"><img src="bandeaux/bandeau-la-grande-melee@2x.png" alt="Jouer à La Grande Mêlée : stratégie" width="700" height="38" loading="lazy"></a>
@@ -500,9 +508,15 @@
 </div>
 <script>
   (function () {
-    const zone = document.querySelector('.bandeaux-jeux'), N = 3;
+    const zone = document.querySelector('.bandeaux-jeux');
     if (!zone) return;
-    const liens = [...zone.children].sort(() => Math.random() - .5);
+    // les nouveautés (class="neuf", avant leur date data-jusqua) restent en premier ; les autres bandeaux tournent
+    const aujourdhui = new Date().toISOString().slice(0, 10);
+    const neufs = [...zone.querySelectorAll('a.neuf')].filter(a => !a.dataset.jusqua || aujourdhui < a.dataset.jusqua);
+    zone.querySelectorAll('a.neuf').forEach(a => { if (!neufs.includes(a)) a.classList.remove('neuf'); });
+    neufs.reverse().forEach(a => { zone.prepend(a); a.classList.add('on'); });
+    const N = Math.max(1, 3 - neufs.length);
+    const liens = [...zone.children].filter(a => !neufs.includes(a)).sort(() => Math.random() - .5);
     let i = 0, pause = false;
     liens.slice(0, N).forEach(a => a.classList.add('on'));
     zone.addEventListener('pointerenter', () => pause = true);
