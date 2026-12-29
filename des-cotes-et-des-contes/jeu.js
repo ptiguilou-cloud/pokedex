@@ -36,13 +36,27 @@ const reste=()=>{const t=Date.now(),z=new Date(t).getTimezoneOffset()*6e4;return
 let orVu=null;function bourse(){if(orVu!==S.liards){$('or').textContent=NB(S.liards);if(orVu!==null&&S.liards>orVu){const b=$('bourse');b.classList.remove('plus');void b.offsetWidth;b.classList.add('plus')}orVu=S.liards}$('np').textContent=S.gratuit||'';const o=libre();$('nb').textContent=o?'ouverte':dureeH(reste()).replace('moins d’une minute','1 min');$('nb').className=o?'oui':''}
 const PR=['--f','--f2','--p','--e','--a'];function theme(k){const t=SUITE_N.TH[k];document.body.dataset.c=t?'libre':k;PR.forEach((p,i)=>t?document.body.style.setProperty(p,t[i]):document.body.style.removeProperty(p))}
 function va(v){if(vue==='courses'&&v!=='courses')GrandPrix.quitte();vue=v;Musique.ambiance(v==='veillee'?'veillee':v==='courses'&&GrandPrix.live?GrandPrix.live.air:'theme');for(const x of['album','paquets','marche','veillee','courses'])$('v-'+x).hidden=x!==v;document.querySelectorAll('#haut nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
- if(v==='paquets'){theme('paquets');paquets()}else if(v==='marche'){theme('marche');braderie()}else if(v==='veillee'){theme('veillee');Soiree.ouvre()}else if(v==='courses'){theme('courses');GrandPrix.ouvre()}else{voir(ici)}scrollTo(0,0);bourse()}
-/* ---- album */
-let ici='b';
-function album(k){ici=k;if(!S)return;const vus=Object.keys(S.vu||{}).length;document.querySelectorAll('#choix button').forEach(b=>{const q=b.dataset.k,n=[0,1,2].reduce((v,f)=>v+M.qte(S,q,f),0),h=M.qte(S,q,1)+M.qte(S,q,2);const x=tout||M.vu(S,q);b.classList.toggle('inc',!x);b.classList.toggle('non',x&&!M.vu(S,q));b.style.backgroundImage=x?vig(q,'mini'):'url(dos-carte.webp)';b.title=x?C[q].nom:'Carte à trouver';b.setAttribute('aria-label',b.title);b.innerHTML=!x?'<b>?</b>':(n?`<i${h?' class="b"':''}>×${n}</i>`:'')+(gard(q)?`<em class="et">${ETO}</em>`:'')});
- document.querySelectorAll('#fin button').forEach((b,f)=>{const x=tout||M.vu(S,k,f);b.disabled=!x;b.textContent=x?M.FIN[f].nom:'?';b.setAttribute('aria-label',x?M.FIN[f].nom:M.FIN[f].nom+', à trouver')});
+ if(v==='paquets'){theme('paquets');paquets()}else if(v==='marche'){theme('marche');braderie()}else if(v==='veillee'){theme('veillee');Soiree.ouvre()}else if(v==='courses'){theme('courses');GrandPrix.ouvre()}else rangee();scrollTo(0,0);bourse()}
+/* ---- album : un classeur de grandes cartes ; en toucher une l'ouvre en relief */
+let ici='b',ouverte=false,afil='tout',aq='',ordre=[],haut=0,voit=null,montre=()=>{};
+const AF={tout:'Toutes',vu:'Trouvées',non:'À trouver',et:'À garder',rare:'Brillantes et dorées',res:'En réserve'};
+function ouvreA(o){if(o&&!ouverte)haut=scrollY;ouverte=o;$('v-album').classList.toggle('ouverte',o)}
+function ferme(){const y=haut;rangee();scrollTo(0,y);const b=document.querySelector(`#grille [data-k="${ici}"]`);if(b)b.focus({preventScroll:true})}
+function rangee(){ouvreA(false);theme('album');grille()}
+function grille(){const n=M.NK.filter(k=>M.vu(S,k)).length,nf=f=>M.NK.filter(k=>M.vu(S,k,f)).length,T=M.NK.length,p=(t,v)=>`<div><span>${t}</span><b>${NB(v)}<small> / ${T}</small></b><i><u style="width:${(v/T*100).toFixed(1)}%"></u></i></div>`;
+ $('aprog').innerHTML=p('Papier',nf(0))+p('Brillantes',nf(1))+p('Dorées',nf(2));
+ $('afil').firstElementChild.innerHTML=Object.entries(AF).map(([k,t])=>`<button data-afil="${k}" aria-pressed="${afil===k}">${t}</button>`).join('');
+ const q=net_(aq.trim()),x=k=>tout||M.vu(S,k),rs=k=>[0,1,2].reduce((v,f)=>v+M.qte(S,k,f),0);
+ const l=M.NK.slice().sort((a,b)=>C[a].num-C[b].num).filter(k=>q?x(k)&&(net_(C[k].nom).includes(q)||+C[k].num===+q):afil==='vu'?M.vu(S,k):afil==='non'?!M.vu(S,k):afil==='et'?gard(k):afil==='rare'?M.vu(S,k,1)||M.vu(S,k,2):afil==='res'?rs(k)>0:true);
+ ordre=l.filter(x);
+ $('grille').innerHTML=(n?'':`<div class="vid_"><p>Ton album est encore vide. Les cartes apparaissent ici dès que tu en as eu une en main.</p><button class="gros" data-aller="paquets">${S.gratuit?'Ouvrir mon cornet offert':'Aller aux paquets'}</button></div>`)+(l.length?l.map(k=>{if(!x(k))return`<div class="vc inc" role="img" aria-label="Carte ${+C[k].num}, à trouver"><span class="c"><b>${+C[k].num}</b></span><span class="nc">À trouver</span></div>`;
+  const f=M.vu(S,k,2)?2:M.vu(S,k,1)?1:0,m=rs(k);return`<button class="vc${M.vu(S,k)?'':' non'}" data-k="${k}" data-fi="${f}"><span class="c f${f}" data-i="${k}"></span><span class="nc">${C[k].nom}</span><span class="pf" aria-hidden="true">${[0,1,2].map(g=>`<u class="p${g}${M.vu(S,k,g)?' on':''}"></u>`).join('')}</span>${m?`<i>×${m}</i>`:''}${gard(k)?`<em>${ETO}</em>`:''}</button>`}).join(''):n?`<p>${q?'Aucun Nuton trouvé dans ton album.':'Aucune carte ici pour l’instant.'}</p>`:'');
+ /* l'image nette n'est chargée que pour les cartes à l'écran */
+ if(voit)voit.disconnect();voit=new IntersectionObserver(es=>es.forEach(e=>{e.target.style.backgroundImage=e.isIntersecting?`${vig(e.target.dataset.i,'plat')},${vig(e.target.dataset.i,'mini')}`:''}),{rootMargin:'350px 0px'});document.querySelectorAll('#grille [data-i]').forEach(e=>voit.observe(e))}
+function voisin(d){if(!ordre.length)return;const i=ordre.indexOf(ici),k=ordre[((i<0?0:i+d)+ordre.length)%ordre.length];SON.carte();voir(k,M.vu(S,k,2)?2:M.vu(S,k,1)?1:0)}
+function album(k){ici=k;if(!S)return;document.querySelectorAll('#fin button').forEach((b,f)=>{const x=tout||M.vu(S,k,f);b.disabled=!x;b.textContent=x?M.FIN[f].nom:'?';b.setAttribute('aria-label',x?M.FIN[f].nom:M.FIN[f].nom+', à trouver')});
  const eb=x=>`<button class="gard" data-et="${k}" aria-pressed="${gard(k)}">${ETO}${gard(k)?'Carte à garder':'Garder cette carte'}</button>${x&&!gard(k)?'<p>L’étoile te la signale dans ta réserve et sur les étals de la Braderie.</p>':''}`;
- const pg=`<p>Album : ${vus} version${vus>1?'s':''} sur ${M.NK.length*3}. Une carte y reste même si tu la revends.</p>`;
+ const pg='<p>Une carte reste dans l’album même si tu la revends.</p>';
  if(!M.vu(S,k)){$('avoir').innerHTML=(tout?'Jamais possédée'+eb(1):'')+pg+`<button data-aller="paquets">${S.gratuit?'Ouvrir mon cornet offert':'Aller aux paquets'}</button>`;return}
  const t=[0,1,2].map(f=>M.qte(S,k,f)),l=t.map((n,f)=>n?`${n} ${M.FIN[f].nom.toLowerCase()}${n>1&&f?'s':''}`:'').filter(Boolean);
  const r=t[0]>=5?0:t[1]>=4?1:-1;
@@ -143,6 +157,9 @@ function clic(e){if(!e.target.closest('#volet,#menu')){$('volet').hidden=true;$(
  if(d.v)va(d.v);else if(d.aller)va(d.aller);
  else if(d.rec!==undefined){if(M.recycle(S,ici,+d.rec)){SON[+d.rec?'or':'brille']();garde();voir(ici,+d.rec+1);dire(`${nomc(ici,+d.rec+1)} fabriquée !`,'gain')}}
  else if(d.et){S.et=S.et||{};if(S.et[d.et])delete S.et[d.et];else S.et[d.et]=1;SON.carte();garde();album(ici)}
+ else if(d.retour!==undefined)ferme();
+ else if(d.vois)voisin(+d.vois);
+ else if(d.afil){afil=d.afil;grille()}
  else if(d.paq)ouvre(d.paq);
  else if(d.ouvrir!==undefined){if(!libre())return;S.abs=null;M.ouvre(S,Date.now());garde();braderie();scrollTo(0,0)}
  else if(d.demain!==undefined){M.matin(S);garde();braderie();scrollTo(0,0)}
@@ -171,6 +188,6 @@ let etaitLibre=null;
 function minute(){const t=Date.now();if(S.etat!=='marche'){const ev=M.absence(S,S.vers?Math.min(864e3,(t-S.vers)/1000):0);
   if(ev.length){const n=ev.reduce((v,e)=>v+e.net,0);S.abs=S.abs||{n:0,or:0};S.abs.n+=ev.reduce((v,e)=>v+(e.q.lot?e.q.lot.length:1),0);S.abs.or+=n;if($('ouv').hidden){SON.vente();dire(ev.length>1?`${ev.length} ventes : +${LI(n)}`:`${ev[0].a[1]} t’achète ${ev[0].q.lot?`ton lot de ${ev[0].q.lot.length} cartes`:nomc(ev[0].q.k,ev[0].q.f)} : +${NB(n)}`,'gain')}garde()}}
  S.vers=t;const o=libre();bourse();if(etaitLibre===false&&o&&S.etat!=='marche'){SON.brille();dire('La Braderie ouvre ses étals !','gain');if(vue==='marche'&&S.etat==='matin')braderie()}etaitLibre=o;if(vue==='marche'&&S.etat!=='marche')cotes()}
-function volet(){$('v-mus').value=mus;Musique.volume(mus);$('v-mus').oninput=e=>{mus=+e.target.value;Musique.volume(mus)};$('v-mus').onchange=garde;$('v-tout').checked=tout;$('v-son').checked=!muet;$('v-fx').checked=fx;$('v-fx').onchange=e=>{fx=e.target.checked;garde()};$('v-tout').onchange=e=>{tout=e.target.checked;garde();if(vue==='album')voir(ici)};$('v-son').onchange=e=>{muet=!e.target.checked;garde();SON.achat()}}
-return{init(c,p,v){C=c;plus=p;voir=v;charge();M.maj(S);if(S.vers===undefined)S.vers=Date.now();volet();Soiree.init({C,get S(){return S},spr,dire,SON,garde,bourse});GrandPrix.init({C,get S(){return S},dire,SON,garde,bourse,bip,muet:()=>muet,vue:()=>vue});bourse();minute();setInterval(minute,1000);document.addEventListener('click',clic);addEventListener('pagehide',garde);requestAnimationFrame(tour)},album,va,theme,vu:(k,f)=>tout||M.vu(S,k,f),get fx(){return fx},get S(){return S}}
+function volet(){$('v-mus').value=mus;Musique.volume(mus);$('v-mus').oninput=e=>{mus=+e.target.value;Musique.volume(mus)};$('v-mus').onchange=garde;$('v-tout').checked=tout;$('aq').oninput=e=>{aq=e.target.value;grille()};$('v-son').checked=!muet;$('v-fx').checked=fx;$('v-fx').onchange=e=>{fx=e.target.checked;garde()};$('v-tout').onchange=e=>{tout=e.target.checked;garde();if(vue==='album')ouverte?voir(ici):rangee()};$('v-son').onchange=e=>{muet=!e.target.checked;garde();SON.achat()}}
+return{init(c,p,v){C=c;plus=p;voir=v;charge();M.maj(S);if(S.vers===undefined)S.vers=Date.now();volet();Soiree.init({C,get S(){return S},spr,dire,SON,garde,bourse});GrandPrix.init({C,get S(){return S},dire,SON,garde,bourse,bip,muet:()=>muet,vue:()=>vue});bourse();minute();setInterval(minute,1000);document.addEventListener('click',clic);addEventListener('pagehide',garde);requestAnimationFrame(tour)},album,va,theme,fiche:ouvreA,get ouverte(){return ouverte},vu:(k,f)=>tout||M.vu(S,k,f),get fx(){return fx},get S(){return S}}
 })();

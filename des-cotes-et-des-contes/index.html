@@ -44,10 +44,6 @@ button:hover{transform:translateY(-2px)}button:active{transform:none}
 button[aria-pressed=true]{background:var(--p);color:var(--e)}
 .gros{background:var(--a);color:#2a1420;font-size:18px;min-height:54px;padding:0 24px}
 .rang{display:flex;flex-wrap:wrap;gap:10px}
-#choix{display:grid;grid-template-columns:repeat(3,68px);gap:10px}
-#choix button{padding:0;min-height:0;aspect-ratio:5/7;border-radius:8px;position:relative;background:var(--f2) center/cover;opacity:.72;transition:opacity .2s,transform .15s}
-#choix button:hover{opacity:1}#choix button[aria-pressed=true]{opacity:1;outline:3px solid var(--a);outline-offset:2px}
-#choix i{position:absolute;right:-6px;bottom:-6px;font:800 13px/22px Nunito,sans-serif;min-width:26px;padding:0 5px;border-radius:11px;background:var(--p);color:var(--e)}#choix i.b{background:linear-gradient(110deg,#ffe07a,#ffb0d0,#a8e0ff,#b8f5c8);color:#2a1420}
 label{display:grid;gap:6px;font-weight:800;width:min(260px,100%)}
 input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--a)}
 .note{font-size:15px;min-height:3.1em;max-width:30ch}
@@ -60,7 +56,7 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--a)}
 .barre{position:absolute;inset:auto 18% 48%;height:10px;border-radius:9px;background:#0004;overflow:hidden}.barre i{display:block;height:100%;width:0;background:var(--a)}
 @media(max-width:940px){
 .scene{grid-template-columns:minmax(0,1fr);justify-items:center;gap:26px;padding-top:20px;min-height:0}
-.g{display:contents}.g h1{order:-2;text-align:center}.pile{order:-1;width:min(400px,86vw,calc((100svh - 190px)*.714))}.dit{margin:0;order:1;max-width:52ch}.cde{order:0;justify-items:center;width:100%}.cde .rang{justify-content:center}#choix{grid-template-columns:repeat(7,minmax(0,52px));gap:8px;width:100%}#choix i{font-size:13px;right:-4px;bottom:-8px}.note{text-align:center;min-height:0;max-width:44ch}}
+.g{display:contents}.g h1{order:-2;text-align:center}.pile{order:-1;width:min(400px,86vw,calc((100svh - 190px)*.714))}.dit{margin:0;order:1;max-width:52ch}.cde{order:0;justify-items:center;width:100%}.cde .rang{justify-content:center}.note{text-align:center;min-height:0;max-width:44ch}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="jeu.css"><link rel="stylesheet" href="prix.css"></head><body data-c="b">
@@ -85,11 +81,14 @@ input[type=range]{width:100%;height:30px;margin:0;accent-color:var(--a)}
 <div id="volet" hidden><label for="v-tout"><span>Voir toutes les cartes<small>Même celles que tu n’as jamais possédées</small></span><input type="checkbox" role="switch" id="v-tout"></label><label for="v-mus" class="cur"><span>Musique</span><input type="range" id="v-mus" min="0" max="100" step="5"></label><label for="v-son"><span>Bruitages</span><input type="checkbox" role="switch" id="v-son"></label><label for="v-fx"><span>Effets animés<small>Orage, neige, flammes… sur les cartes vivantes</small></span><input type="checkbox" role="switch" id="v-fx"></label><button class="lig" id="sauv">Ma sauvegarde<small>Continuer sur un autre site ou appareil</small></button></div>
 <main>
 <div id="v-album">
+<section id="alb" class="page"><div class="atete"><h1 aria-label="Des cotes et des contes, les cartes des Nutons"><svg viewBox="0 0 634 192" aria-hidden="true"><use href="#logo"/></svg></h1><div id="aprog"></div></div>
+ <div class="filtres" id="afil"><div role="group" aria-label="Filtrer l’album"></div><input id="aq" type="search" placeholder="Chercher un Nuton" aria-label="Chercher un Nuton"></div>
+ <div id="grille"></div></section>
+<nav class="retour" aria-label="Album"><button data-retour>← Tout l’album</button><span><button data-vois="-1" aria-label="Carte précédente">‹</button><button data-vois="1" aria-label="Carte suivante">›</button></span></nav>
 <section class="scene">
- <div class="g"><h1 aria-label="Des cotes et des contes, les cartes des Nutons"><svg viewBox="0 0 634 192" aria-hidden="true"><use href="#logo"/></svg></h1><div class="dit"><h2 id="titre"></h2><p id="texte"></p></div></div>
+ <div class="g"><div class="dit"><h2 id="titre"></h2><p id="texte"></p></div></div>
  <div class="pile" id="pile" tabindex="0" role="img" aria-label="Carte"><div class="sol"></div><div class="carte" id="carte"><canvas class="face" id="face"></canvas><div class="face dos" id="dos"></div></div><div class="barre" id="barre"><i></i></div></div>
  <div class="cde">
-  <div class="rang" id="choix" role="group" aria-label="Choisir une carte"></div>
   <div class="rang"><span class="seg" id="fin"><button data-f="0">Papier</button><button data-f="1">Brillante</button><button data-f="2">Dorée</button></span><button id="tourne">Voir le dos</button></div>
   <label for="relief">Épaisseur du relief<input id="relief" type="range" min="0" max="2" step="0.05" value="1"></label>
   <div id="avoir"></div><p class="note" id="note" aria-live="polite"></p>
@@ -202,7 +201,6 @@ const LIG=[{k:'abc',t:'Un seul fil pour trois cartes',p:'Posées côte à côte,
 let lig=0;Object.assign(C,PLUS,SUITE_N.C);LIG.push(...SUITE_N.LIG);
 let id='b',brille=0,brilleV=0,relief=1,lacet=0,tang=0,cL=0,cT=0,vL=0,vT=0,dos=0,tire=null,survol=false,vue=true,vueT=false,occupe=false,saut=0;
 const face=$('face'),pile=$('pile'),carte=$('carte');
-$('choix').innerHTML=Object.keys(C).sort((a,b)=>C[a].num-C[b].num).map(k=>[k,C[k]]).map(([k,c])=>`<button data-k="${k}" aria-label="${c.nom}" title="${c.nom}" style="background-image:${vig(k,'mini')}"></button>`).join('');
 let petits=[];
 function trio(n){lig=n;const L=LIG[n];const mq=[...L.k].filter(k=>!Jeu.vu(k)).length;$('lt').textContent=mq?'Une scène à reconstituer':L.t;$('lp').textContent=mq?`Posées côte à côte, les trois cartes d’une lignée forment une seule scène. Il t’en manque ${mq}.`:L.p;$('trio').innerHTML=[...L.k].map(k=>Jeu.vu(k)?`<button data-k="${k}" aria-label="Regarder ${C[k].nom}"><canvas data-q="${k}"></canvas></button>`:'<div class="inc" role="img" aria-label="Carte à trouver"></div>').join('');petits=[...document.querySelectorAll('#trio canvas')];taille();if(vueT)chargeTrio()}
 async function chargeTrio(){for(const k of LIG[lig].k)if(Jeu.vu(k))try{await Relief.carte(k)}catch(e){}}
@@ -216,7 +214,7 @@ function montre(k,b){rien=false;$('dos').style.background='';$('tourne').hidden=
  $('dos').innerHTML=`<div class="t"><h2>${c.nom}</h2><p>${c.titre} · n° ${c.num}</p></div><p class="h">${insec(c.h)}</p><dl>${c.d.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;ajuste();
  pile.setAttribute('aria-label',`Carte ${c.nom}, ${c.titre}. ${c.h}`);
  if(b!==undefined)brille=b;
- document.querySelectorAll('#choix button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));{const x=document.querySelector('#choix [aria-pressed=true]'),z=$('choix');if(x)z.scrollTop=Math.max(0,x.offsetTop-z.offsetTop-z.clientHeight/2+x.clientHeight/2)}document.querySelectorAll('#fin button').forEach((x,i)=>x.setAttribute('aria-pressed',i===brille));Jeu.album(id)}
+ document.querySelectorAll('#fin button').forEach((x,i)=>x.setAttribute('aria-pressed',i===brille));Jeu.album(id)}
 function taille(){const d=Math.min(devicePixelRatio||1,2),r=pile.clientWidth*d;face.width=Math.round(Math.min(r,960));face.height=Math.round(face.width*1.4);
  petits.forEach(c=>{c.width=Math.round(Math.min(c.clientWidth*d,620));c.height=Math.round(c.width*1.4)})}
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hh',$('haut').offsetHeight+'px')).observe($('haut'));new ResizeObserver(taille).observe(pile);new ResizeObserver(taille).observe($('trio'));
@@ -235,7 +233,7 @@ pile.addEventListener('dblclick',()=>{if(!occupe)retourne()});
 pile.addEventListener('keydown',e=>{const b=Math.round(cL/180)*180;if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!occupe)retourne()}
  else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();survol=true;cL=b+(e.key==='ArrowLeft'?-22:22)}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();survol=true;cT=e.key==='ArrowUp'?18:-18}});
 pile.addEventListener('blur',()=>{survol=false;cL=Math.round(cL/180)*180;cT=0});
-let veut='b';document.addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b||occupe)return;const k=veut=b.dataset.k;if(!Jeu.vu(k))return;const haut=b.closest('#trio');try{await Relief.carte(k)}catch(e){}if(veut!==k||occupe)return;montre(k);if(haut)scrollTo({top:0,behavior:calme?'auto':'smooth'})});
+let veut='b';document.addEventListener('click',async e=>{const b=e.target.closest('[data-k]');if(!b||occupe)return;const k=veut=b.dataset.k;if(!Jeu.vu(k))return;const haut=b.closest('#trio');b.classList.add('att');try{await Relief.carte(k)}catch(e){}b.classList.remove('att');if(veut!==k||occupe)return;const deja=Jeu.ouverte;Jeu.fiche(true);montre(k,b.dataset.fi===undefined?undefined:+b.dataset.fi);if(!deja)scrollTo(0,0);else if(haut)scrollTo({top:0,behavior:calme?'auto':'smooth'})});
 $('fin').onclick=e=>{const b=e.target.closest('button');if(b)montre(id,+b.dataset.f)};
 $('relief').oninput=e=>relief=+e.target.value;
 let av=0,ht=0;const born=v=>Math.max(-.52,Math.min(.52,v));
@@ -249,8 +247,8 @@ function tour(ms){const t=ms/1000,dt=Math.min(.04,t-av);av=t;requestAnimationFra
   if(rien){const x=face.getContext('2d'),w=face.width,h=face.height;if(dosImg.complete&&dosImg.naturalWidth){x.clearRect(0,0,w,h);x.save();x.beginPath();x.roundRect(0,0,w,h,w*.048);x.clip();x.drawImage(dosImg,0,0,w,h);x.restore()}}else if(Math.abs(l)<91)Relief.dessine(face,{id,motif:C[id].motif,tx:born(-Math.tan(l*Math.PI/180)),ty:born(Math.tan(tang*Math.PI/180)),relief,t:calme?0:t,brille:brilleV<.01?0:brilleV,eclair:id==='c'&&Jeu.fx?eclair(t):0,...plus(id)})}
  if(vueT)petits.forEach((c,i)=>{const q=c.dataset.q;if(!Relief.prete(q))return;Relief.dessine(c,{id:q,motif:C[q].motif,tx:calme?0:Math.sin(t*.7)*.2,ty:calme?0:Math.cos(t*.5)*.1,relief,t:calme?0:t,brille:0,eclair:q==='c'&&Jeu.fx?eclair(t):0,...plus(q)})});
 }
-Relief.init();Jeu.init(C,plus,voir);taille();
-(async()=>{const j=$('barre').firstChild;const k0=['b',...Object.keys(C)].find(x=>Jeu.vu(x));try{if(k0)await Relief.carte(k0,v=>j.style.width=v*100+'%');$('barre').remove();if(k0)id=k0;Jeu.va('album');requestAnimationFrame(tour)}catch(e){$('note').textContent='Une image n’a pas pu se charger. Recharge la page.'}})();
+Relief.init();Jeu.init(C,plus,voir,montre);taille();
+(async()=>{try{$('barre').remove();Jeu.va('album');requestAnimationFrame(tour)}catch(e){$('note').textContent='Une image n’a pas pu se charger. Recharge la page.'}})();
 }
 </script>
 <script src="vers-les-jeux.js"></script></body></html>
