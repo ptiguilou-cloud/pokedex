@@ -1,6 +1,6 @@
 # Les jeux des Nutons
 
-Le [Nutodex](https://ptiguilou-cloud.github.io/pokedex/) et 16 jeux gratuits à jouer dans le navigateur.
+Le [Nutodex](https://ptiguilou-cloud.github.io/pokedex/) et 17 jeux gratuits à jouer dans le navigateur.
 
 **[Voir tous les jeux](https://ptiguilou-cloud.github.io/pokedex/jeux/)**
 
@@ -15,5 +15,5 @@ Le [Nutodex](https://ptiguilou-cloud.github.io/pokedex/) et 16 jeux gratuits à 
 | **[Grasse Double](https://ptiguilou-cloud.github.io/pokedex/grasse-double/)**<br>Monte ta baraque à frites, embauche des Nutons et laisse la friture tourner, même quand tu dors. | **[Plat Pays](https://ptiguilou-cloud.github.io/pokedex/plat-pays/)**<br>Pose champs, canaux et terrils, case après case, et regarde les Nutons venir s’installer. | **[La Reine des Courées](https://ptiguilou-cloud.github.io/pokedex/reine-des-courees/jeu/#jouer)**<br>Un duel de cartes entre les briques : pose tes Nutons, gagne du terrain et prends la courée rangée par rangée. |
 | [![Fosse 99](jeux/images/fosse99/vue1.webp)](https://ptiguilou-cloud.github.io/pokedex/fosse99/) | [![L’Estaminet des Nutons](jeux/images/estaminet-des-nutons/vue1.webp)](https://ptiguilou-cloud.github.io/pokedex/estaminet-des-nutons/#jouer) | [![Le Safari des Brumes](jeux/images/safari-des-brumes/vue1.webp)](https://ptiguilou-cloud.github.io/pokedex/safari-des-brumes/) |
 | **[Fosse 99](https://ptiguilou-cloud.github.io/pokedex/fosse99/)**<br>Quatre-vingt-dix-neuf étages sous terre, une équipe tirée au sort et les légendes du Nord qui t’attendent. | **[L’Estaminet des Nutons](https://ptiguilou-cloud.github.io/pokedex/estaminet-des-nutons/#jouer)**<br>Neuf cases, cinq cartes et un adversaire bavard. Retourne ses Nutons avant qu’il retourne les tiens. | **[Le Safari des Brumes](https://ptiguilou-cloud.github.io/pokedex/safari-des-brumes/)**<br>Échoué sur une île rêve : récolte, construis ton radeau et ramène les plus belles photos de Nutons. |
-| [![La Grande Ducasse](jeux/images/la-grande-ducasse/vue1.webp)](https://ptiguilou-cloud.github.io/pokedex/la-grande-ducasse/) |   |   |
-| **[La Grande Ducasse](https://ptiguilou-cloud.github.io/pokedex/la-grande-ducasse/)**<br>Trois attractions, six tours, des cartes posées en secret. Gagne deux attractions sur trois. |   |   |
+| [![La Grande Ducasse](jeux/images/la-grande-ducasse/vue1.webp)](https://ptiguilou-cloud.github.io/pokedex/la-grande-ducasse/) | [![Les Sept Veines](jeux/images/sept-veines/vue1.webp)](https://ptiguilou-cloud.github.io/pokedex/sept-veines/) |   |
+| **[La Grande Ducasse](https://ptiguilou-cloud.github.io/pokedex/la-grande-ducasse/)**<br>Trois attractions, six tours, des cartes posées en secret. Gagne deux attractions sur trois. | **[Les Sept Veines](https://ptiguilou-cloud.github.io/pokedex/sept-veines/)**<br>Sous la fosse dorment sept péchés. Ta famille descend les affronter, une vie après l’autre : ce que chacun laisse en tombant éclaire le suivant. |   |
