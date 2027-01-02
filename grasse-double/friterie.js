@@ -53,9 +53,16 @@ function candidats(S,R=Math.random){const l=[],pris=new Set([...S.eq,...POSTES.m
 function embauche(S,R){const p=prixEmbauche(S);if(S.choix||S.or<p)return false;S.or-=p;S.embauches++;S.choix=candidats(S,R);return true}
 function recrute(S,num){S.eq.push(num);S.choix=null}
 const ou=(S,num)=>S.postes.findIndex(p=>p.e.includes(num));
-function place(S,num,i){const o=ou(S,num);if(o>=0)S.postes[o].e=S.postes[o].e.filter(n=>n!=num);if(i==null)return;const p=S.postes[i];if(p.e.length>=places(p))p.e.shift();if(places(p))p.e.push(num)}
+/* Poste complet : le nouveau prend la place du moins utile, qui part sur l'ancien poste du nouveau (échange) ou au repos. Renvoie celui qui a bougé. */
+const moinsUtile=(S,i)=>S.postes[i].e.reduce((b,n)=>b==null||apport(i,n).v<apport(i,b).v?n:b,null);
+function place(S,num,i){const o=ou(S,num);if(i!=null&&(o==i||!places(S.postes[i])))return null;let j=-1;if(o>=0){j=S.postes[o].e.indexOf(num);S.postes[o].e.splice(j,1)}if(i==null)return null;const p=S.postes[i];let x=null;if(p.e.length>=places(p)){x=moinsUtile(S,i);p.e[p.e.indexOf(x)]=num;if(o>=0)S.postes[o].e.splice(j,0,x)}else p.e.push(num);return x}
+const libres=S=>S.postes.reduce((s,p)=>s+(p.n?Math.max(0,places(p)-p.e.length):0),0);
+/* Une nouvelle recrue prend la meilleure place libre, sans déranger personne. Renvoie le poste, ou -1 si tout est pris. */
+function accueille(S,num){let b=-1,bv=-1;S.postes.forEach((p,i)=>{if(!p.n||p.e.length>=places(p))return;const v=apport(i,num).v*(estAime(i,num)?1.5:1)+i*1e-4;if(v>bv){bv=v;b=i}});if(b>=0)S.postes[b].e.push(num);return b}
 /* Placement automatique : on remplit les places qui rapportent le plus, une par une */
-function auMieux(S){for(const p of S.postes)p.e=[];const reste=new Set(S.eq);for(;;){const base=score(S);let b=null,bv=1.0000001;S.postes.forEach((p,i)=>{if(p.e.length>=places(p))return;for(const num of reste){p.e.push(num);const v=score(S)/base;p.e.pop();if(v>bv){bv=v;b=[num,i]}}});if(!b)break;S.postes[b[1]].e.push(b[0]);reste.delete(b[0])}}
+function auMieux(S){for(const p of S.postes)p.e=[];const reste=new Set(S.eq);for(;;){const base=score(S);let b=null,bv=1.0000001;S.postes.forEach((p,i)=>{if(p.e.length>=places(p))return;for(const num of reste){p.e.push(num);const v=score(S)/base;p.e.pop();if(v>bv){bv=v;b=[num,i]}}});if(!b)break;S.postes[b[1]].e.push(b[0]);reste.delete(b[0])}
+  /* les petits postes pèsent trop peu dans le total pour être choisis ci-dessus : on remplit quand même leurs places */
+  for(const n of [...reste].sort((a,b)=>NUT[b].f-NUT[a].f))if(accueille(S,n)<0)break}
 const score=S=>{const g=global(S);return 1+S.postes.reduce((s,p,i)=>{if(!p.n)return s;const c=calc(S,i,g);return s+c.r/c.t*(1+(1-c.prix)*.8)},0)};
 /* --- ardoise des objectifs --- */
 function objectif(S,R=Math.random){const act=S.postes.map((p,i)=>i).filter(i=>S.postes[i].n>0),t=['niv','niv','gain','tap','vip'],k=t[Math.floor(R()*t.length)];
@@ -70,4 +77,4 @@ function reclame(S,j,R){const q=S.q[j];if(!q||avancement(S,q)<q.b)return 0;S.or+
 /* --- déménagement --- */
 const toquesGagnees=S=>Math.floor(20*Math.pow(S.run/1e9,.36));
 function demenage(S){const t=toquesGagnees(S);if(t<10)return 0;S.toques+=t;S.ville++;S.l=0;S.run=0;S.dbl=S.rush=0;S.cuisson=0;S.postes=S.postes.map((p,i)=>({n:i?0:1,a:false,p:0,on:false,e:[]}));S.q=[];ardoise(S);auMieux(S);return t}
-if(typeof module!='undefined')module.exports={POSTES,VILLES,PALIERS,neuve,calc,parSec,global,coutNiv,maxNiv,acheter,chef,avance,tape,absence,embauche,recrute,auMieux,ardoise,reclame,avancement,toquesGagnees,demenage,prixEmbauche,gagne,score,places};
+if(typeof module!='undefined')module.exports={POSTES,VILLES,PALIERS,neuve,calc,parSec,global,coutNiv,maxNiv,acheter,chef,avance,tape,absence,embauche,recrute,auMieux,ardoise,reclame,avancement,toquesGagnees,demenage,prixEmbauche,gagne,score,places,place,accueille,libres,ou};
